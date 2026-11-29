@@ -1,0 +1,9 @@
+{
+  "name": "tierone-hooks",
+  "private": true,
+  "type": "module",
+  "description": "Tier One International / BML Advisory GmbH – Stripe-Webhook und Kauf-Mails (Netlify Functions)",
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}
