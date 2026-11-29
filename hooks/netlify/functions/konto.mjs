@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import { getStore } from '@netlify/blobs';
 import { sign, verify, sessionFrom, COOKIE, normEmail, validEmail } from '../../lib/auth.mjs';
 import { stripeGet, sendMail } from '../../lib/services.mjs';
-import { deliveryLink } from '../../lib/products.mjs';
+import { deliveryLink, pickLang, productType } from '../../lib/products.mjs';
 import { pickUiLang, listPurchases, buyerEmail, loginPage, accountPage, selbstauskunftPage, needsDatenraum, loginMailHtml, t, html, redirect } from '../../lib/konto.mjs';
 import { CATEGORIES, ALLOWED_EXT, MAX_BYTES, customerFolder, safeFileName, stamp, signedUploadUrl, putObject, signedDownloadUrl, listDatenraum, listFiles, exists } from '../../lib/datenraum.mjs';
 import { SECTIONS, TITLE, parseForm, buildPdf } from '../../lib/selbstauskunft.mjs';
@@ -180,6 +180,24 @@ export default async (req) => {
       await used.set(p.j, String(p.exp));
       const session = sign({ p: 'session', e: p.e }, SESSION_TTL);
       return redirect(`/konto?lang=${p.l}`, { 'set-cookie': `${COOKIE}=${encodeURIComponent(session)}; Path=/; Max-Age=${SESSION_TTL}; HttpOnly; Secure; SameSite=Lax` });
+    }
+
+    // Weiterleitung direkt nach dem Bezahlen (Stripe after_completion mit {CHECKOUT_SESSION_ID}):
+    // bezahlt -> persönliche Produktseite; Zahlung noch offen (z. B. Lastschrift) -> Danke-Seite
+    if (path === '/api/konto/weiter') {
+      const SITE = 'https://tierone.bml-advisory.com';
+      const id = url.searchParams.get('s') || '';
+      const page = url.searchParams.get('p') || '';
+      if (!/^cs_(live|test)_[\w]+$/.test(id)) return redirect(`${SITE}/danke/?lang=${lang}`);
+      let cs;
+      try { cs = await stripeGet(`checkout/sessions/${id}`); } catch (e) { console.error('weiter', e.message); return redirect(`${SITE}/danke/?lang=${lang}`); }
+      const l = pickLang(cs);
+      const typ = productType(cs.metadata?.key) === 'lib' ? 'lib' : 'svc';
+      const fresh = Date.now() / 1000 - (cs.created || 0) < 2 * 86400;
+      const paid = ['paid', 'no_payment_required'].includes(cs.payment_status) && cs.status === 'complete';
+      const link = deliveryLink(cs.invoice_creation?.invoice_data?.description) || (/^[a-z0-9-]{3,60}$/.test(page) ? `${SITE}/kunden/#${page}` : null);
+      if (paid && fresh && link) return redirect(link.replace('/kunden/#', `/kunden/?lang=${l}#`));
+      return redirect(`${SITE}/danke/?t=${typ}&lang=${l}`);
     }
 
     // Persönlicher Produktlink: nur mit Anmeldung und nur für eigene Käufe
