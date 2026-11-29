@@ -5,14 +5,13 @@
 //   optional: MAIL_FROM (tierone@bml-advisory.com), MAIL_INTERNAL (tierone@bml-advisory.com), MAIL_DRY_RUN=1
 import crypto from 'node:crypto';
 import { getStore } from '@netlify/blobs';
-import { productType, deliveryLink, pickLang } from '../../lib/products.mjs';
+import { productType, deliveryLink, pickLang, productName } from '../../lib/products.mjs';
 import { renderCustomerMail, renderInternalMail } from '../../lib/mail.mjs';
 
 export const config = { path: '/api/stripe-webhook' };
 
-const env = (k, d) => (globalThis.Netlify?.env?.get(k) ?? process.env[k] ?? d);
-const FROM = () => env('MAIL_FROM', 'tierone@bml-advisory.com');
-const INTERNAL = () => env('MAIL_INTERNAL', 'tierone@bml-advisory.com');
+import { env } from '../../lib/auth.mjs';
+import { stripeGet, sendMail, INTERNAL } from '../../lib/services.mjs';
 
 // ---------- Stripe ----------
 export function verifySignature(raw, header, secret, toleranceSec = 300, now = Date.now()) {
@@ -25,36 +24,12 @@ export function verifySignature(raw, header, secret, toleranceSec = 300, now = D
   return sigs.some((s) => s.length === expected.length && crypto.timingSafeEqual(Buffer.from(s), Buffer.from(expected)));
 }
 
-async function stripeGet(path) {
-  const r = await fetch(`https://api.stripe.com/v1/${path}`, { headers: { Authorization: `Bearer ${env('STRIPE_SECRET_KEY')}` } });
-  if (!r.ok) throw new Error(`Stripe ${path}: ${r.status}`);
-  return r.json();
-}
-
 async function fetchPdfBase64(url) {
   try {
     const r = await fetch(url, { redirect: 'follow' });
     if (!r.ok) return null;
     return Buffer.from(await r.arrayBuffer()).toString('base64');
   } catch { return null; }
-}
-
-// ---------- Brevo ----------
-async function sendMail({ to, toName, subject, html, attachment, replyTo }) {
-  const body = {
-    sender: { name: 'Tier One International', email: FROM() },
-    to: [{ email: to, ...(toName ? { name: toName } : {}) }],
-    replyTo: { email: replyTo || FROM(), name: 'Tier One International' },
-    subject, htmlContent: html,
-    ...(attachment ? { attachment } : {}),
-  };
-  if (env('MAIL_DRY_RUN') === '1') { console.log('[DRY RUN]', to, subject); return; }
-  const r = await fetch('https://api.brevo.com/v3/smtp/email', {
-    method: 'POST',
-    headers: { 'api-key': env('BREVO_API_KEY'), 'content-type': 'application/json', accept: 'application/json' },
-    body: JSON.stringify(body),
-  });
-  if (!r.ok) throw new Error(`Brevo ${r.status}: ${await r.text()}`);
 }
 
 // ---------- Dublettenschutz: jede Mail-Art höchstens einmal je Kauf ----------
@@ -76,7 +51,7 @@ async function handleSession(session, mode) {
 
   // Zusatzdaten sind optional: wenn Stripe sie nicht liefert, geht die Mail trotzdem raus
   const items = await stripeGet(`checkout/sessions/${session.id}/line_items?limit=5`).catch((e) => { console.error(e.message); return null; });
-  const product = items?.data?.map((i) => i.description).filter(Boolean).join(', ') || key || 'Tier One';
+  const product = items?.data?.map((i) => i.description).filter(Boolean).join(', ') || productName(key);
 
   let invoice = null;
   if (session.invoice) invoice = await stripeGet(`invoices/${typeof session.invoice === 'string' ? session.invoice : session.invoice.id}`).catch((e) => { console.error(e.message); return null; });

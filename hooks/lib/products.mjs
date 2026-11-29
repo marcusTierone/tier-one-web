@@ -78,3 +78,20 @@ export function pickLang(session) {
   if (c) return 'en';
   return 'de';
 }
+
+// Lesbarer Produktname, falls Stripe keine Positionen liefert
+const NAMES = {
+  check: 'Finanzierungs-Check', digital_check: 'Digital-Check', dossier: 'Finanzierungsdossier', dossier_komplex: 'Finanzierungsdossier komplex',
+  circle_member: 'Tier One Circle', circle_founding: 'Tier One Circle (Founding)', mandate: 'Tier One Mandate',
+  access_monthly: 'Tier One Access (monatlich)', access_yearly: 'Tier One Access (jährlich)',
+  gespraech_team: 'Gespräch mit dem Team', gespraech_ml: 'Gespräch mit Marcus Lindner', wertindikation: 'Wertindikation',
+  report_privat: 'Report Privat', prolog: 'Prolog', komplett: 'Komplettpaket',
+};
+export function productName(key) {
+  if (!key) return 'Tier One';
+  const k = String(key).toLowerCase();
+  if (NAMES[k]) return `Tier One – ${NAMES[k]}`;
+  let m = k.match(/^mod_?(\d+)/); if (m) return `Tier One – Modul ${m[1]}`;
+  m = k.match(/^stufe_?(\d+)/); if (m) return `Tier One – Stufe ${m[1]}`;
+  return `Tier One – ${key}`;
+}
