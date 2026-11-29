@@ -1,5 +1,6 @@
 // Produktarten Tier One International (BML Advisory GmbH)
 // Schlüssel = metadata.key des Stripe-Zahlungslinks
+import LOCAL_NAMES from './names.mjs';
 
 const INTAKE = new Set(['check', 'digital_check', 'dossier', 'dossier_komplex']);
 const SUB = new Set(['circle_member', 'circle_founding', 'mandate', 'access_monthly', 'access_yearly']);
@@ -113,12 +114,14 @@ const NAMES = {
   gespraech_team: 'Gespräch mit dem Team', gespraech_ml: 'Gespräch mit Marcus Lindner', wertindikation: 'Wertindikation',
   report_privat: 'Report Privat', prolog: 'Prolog', komplett: 'Komplettpaket',
 };
-export function productName(key) {
+export function productName(key, lang = 'de') {
   if (!key) return 'Tier One';
   const k = String(key).toLowerCase();
-  if (NAMES[k]) return `Tier One – ${NAMES[k]}`;
-  let m = k.match(/^mod_?(\d+)/); if (m) return `Tier One – Modul ${m[1]}`;
-  m = k.match(/^stufe_?(\d+)/); if (m) return `Tier One – Stufe ${m[1]}`;
+  const loc = LOCAL_NAMES[k.replace(/[^a-z0-9]/g, '')];
+  if (loc) return loc[lang] || loc.de;
+  if (NAMES[k]) return NAMES[k].startsWith('Tier One') ? NAMES[k] : `Tier One – ${NAMES[k]}`;
+  let m = k.match(/^mod_?(\d+)/); if (m) return `${{ de: 'Modul', en: 'Module', es: 'Módulo' }[lang] || 'Modul'} ${m[1].padStart(2, '0')}`;
+  m = k.match(/^stufe_?(\d+)/); if (m) return `${{ de: 'Stufenpaket', en: 'Stage package', es: 'Paquete de etapa' }[lang] || 'Stufenpaket'} ${m[1]}`;
   return `Tier One – ${key}`;
 }
 

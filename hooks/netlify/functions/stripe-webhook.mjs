@@ -73,7 +73,7 @@ async function handleSession(session, mode) {
     // Verzicht auf Widerruf (digitale Inhalte) muss auf dauerhaftem Datenträger bestätigt werden
     const verzicht = (session.custom_fields || []).some((f) => f.key === 'widerruf' && (f.dropdown?.value === 'verzicht' || f.checkbox?.checked));
     const withdrawalAt = verzicht ? new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang, { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Berlin' }).format(new Date(session.created * 1000)) : null;
-    const mail = renderCustomerMail(kind, { lang, name, product, key, link, invoiceUrl: invoice?.hosted_invoice_url, hasPdf: !!attachment, withdrawalAt });
+    const mail = renderCustomerMail(kind, { lang, name, product: productName(key, lang), key, link, invoiceUrl: invoice?.hosted_invoice_url, hasPdf: !!attachment, withdrawalAt });
     const sent = await once(`${session.id}:${kind}`, () => sendMail({ to: email, toName: name, subject: mail.subject, html: mail.html, attachment }));
     customerSent = sent ? 'ja' : 'bereits gesendet';
   }

@@ -149,7 +149,7 @@ export function accountPage(lang, email, purchases, dr, msg) {
   const fmtT = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Berlin' });
   const note = ['uploaded', 'saOk'].includes(msg) ? `<p class="note" role="status">${esc(x[msg])}</p>` : '';
   const items = purchases.length
-    ? `<ul>${purchases.map((p) => `<li><div class="name">${esc(p.name)}</div><div class="muted">${esc(fmt.format(new Date(p.created * 1000)))}</div><div class="row">
+    ? `<ul>${purchases.map((p) => `<li><div class="name">${esc(productName(p.key, lang) || p.name)}</div><div class="muted">${esc(fmt.format(new Date(p.created * 1000)))}</div><div class="row">
 ${p.hasLink ? `<a class="btn" href="/api/konto/go?s=${encodeURIComponent(p.id)}">${esc(x.open[p.type] || x.open.svc)}</a>` : `<span class="muted">${esc(x.noLink)}</span>`}
 ${p.invoiceId ? `<a class="inv" href="/api/konto/invoice?s=${encodeURIComponent(p.id)}">${esc(x.invoice)}</a>` : ''}</div></li>`).join('')}</ul>`
     : `<p>${esc(x.none)}</p>`;

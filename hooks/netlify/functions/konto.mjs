@@ -102,7 +102,7 @@ export default async (req) => {
     // Leeres, ausfüllbares PDF
     if (path === '/api/konto/selbstauskunft.pdf') {
       const bytes = await buildPdf(lang, null);
-      const fn = `Tier-One_${(TITLE[lang] || TITLE.de).replace(/[^A-Za-z]/g, '')}.pdf`;
+      const fn = `Tier-One_${(TITLE[lang] || TITLE.de).normalize('NFD').replace(/[^A-Za-z]/g, '')}.pdf`;
       return new Response(bytes, { headers: { 'content-type': 'application/pdf', 'content-disposition': `attachment; filename="${fn}"`, 'cache-control': 'no-store' } });
     }
 
