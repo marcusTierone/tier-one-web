@@ -60,6 +60,11 @@ const T = {
     open: { lib: 'Zum Download', intake: 'Nächste Schritte', svc: 'Nächste Schritte', sub: 'Zur Mitgliedschaft' }, invoice: 'Rechnung',
     noLink: 'Wir melden uns per E-Mail mit Ihrem Zugang.', help: 'Fragen? tierone@bml-advisory.com · +49 89 20 94 01 00',
     mailSubject: 'Ihr Anmeldelink für Tier One', mailIntro: 'hier ist Ihr Anmeldelink für den Kundenbereich. Er ist 30 Minuten gültig und funktioniert einmal.', mailButton: 'Jetzt anmelden',
+    dr: 'Ihr Datenraum', drIntro: 'Laden Sie hier Ihre Unterlagen hoch. Sie landen direkt in Ihrem persönlichen Datenraum bei uns. Erlaubt: PDF, Bilder, Word, Excel, ZIP, bis 50 MB je Datei.',
+    sa: 'Selbstauskunft', saOpen: 'Online ausfüllen', saPdf: 'Als PDF zum Ausfüllen herunterladen', saDone: 'Abgegeben am', saView: 'Ansehen (PDF)', saMissing: 'Noch nicht abgegeben. Bitte zuerst ausfüllen, ca. 10 Minuten.',
+    cat: 'Kategorie', file: 'Dateien', upload: 'Hochladen', uploading: 'Wird hochgeladen …', uploaded: 'Hochgeladen. Vielen Dank, die Unterlagen sind bei uns eingegangen.', uploadErr: 'Hochladen fehlgeschlagen. Bitte erneut versuchen oder per E-Mail senden.', empty: 'Noch keine Dateien.',
+    cats: { '00_Selbstauskunft': 'Selbstauskunft', '01_Unternehmen': 'Unternehmen (Handelsregister, Gesellschaftsvertrag, Organigramm)', '02_Finanzen': 'Finanzen (Jahresabschlüsse, BWA, Kontoauszüge, Darlehen)', '03_Bonitaet': 'Bonität (Auskünfte, Steuer- und SV-Bescheinigungen)', '04_Objekt': 'Objekt (Grundbuch, Flurkarte, Exposé, Mieterliste, Energieausweis, Versicherung, Kaufvertrag, Gutachten)', '05_Sonstiges': 'Sonstiges' },
+    saTitle: 'Selbstauskunft', saIntro: 'Ihre Angaben gehen direkt an das Tier-One-Team und liegen danach als PDF in Ihrem Datenraum. Pflichtfelder sind mit * markiert.', saSubmit: 'Selbstauskunft absenden', saBack: 'Zurück zum Kundenbereich', saReq: 'Bitte füllen Sie noch aus:', saOk: 'Vielen Dank. Ihre Selbstauskunft ist bei uns eingegangen. Eine Kopie als PDF haben wir Ihnen per E-Mail geschickt.', choose: 'Bitte wählen', yes: 'Ja', no: 'Nein',
     mailIgnore: 'Sie haben keinen Link angefordert? Dann ignorieren Sie diese E-Mail einfach.', mailHello: 'Guten Tag,',
   },
   en: {
@@ -72,6 +77,11 @@ const T = {
     open: { lib: 'Go to download', intake: 'Next steps', svc: 'Next steps', sub: 'Go to membership' }, invoice: 'Invoice',
     noLink: 'We will email you your access details.', help: 'Questions? tierone@bml-advisory.com · +49 89 20 94 01 00',
     mailSubject: 'Your Tier One sign-in link', mailIntro: 'here is your sign-in link for the customer area. It is valid for 30 minutes and works once.', mailButton: 'Sign in now',
+    dr: 'Your data room', drIntro: 'Upload your documents here. They go straight into your personal data room with us. Allowed: PDF, images, Word, Excel, ZIP, up to 50 MB per file.',
+    sa: 'Self-disclosure', saOpen: 'Complete online', saPdf: 'Download as fillable PDF', saDone: 'Submitted on', saView: 'View (PDF)', saMissing: 'Not submitted yet. Please complete it first, about 10 minutes.',
+    cat: 'Category', file: 'Files', upload: 'Upload', uploading: 'Uploading …', uploaded: 'Uploaded. Thank you, we have received your documents.', uploadErr: 'Upload failed. Please try again or send by e-mail.', empty: 'No files yet.',
+    cats: { '00_Selbstauskunft': 'Self-disclosure', '01_Unternehmen': 'Company (register extract, articles, organisation chart)', '02_Finanzen': 'Financials (annual accounts, management accounts, bank statements, loans)', '03_Bonitaet': 'Credit (reports, tax and social security certificates)', '04_Objekt': 'Property (land register, plan, exposé, rent roll, energy certificate, insurance, purchase contract, valuation)', '05_Sonstiges': 'Other' },
+    saTitle: 'Self-disclosure', saIntro: 'Your information goes straight to the Tier One team and is then stored as a PDF in your data room. Required fields are marked with *.', saSubmit: 'Submit self-disclosure', saBack: 'Back to customer area', saReq: 'Please also complete:', saOk: 'Thank you. We have received your self-disclosure. We have e-mailed you a PDF copy.', choose: 'Please choose', yes: 'Yes', no: 'No',
     mailIgnore: 'Did not request a link? Simply ignore this email.', mailHello: 'Hello,',
   },
   es: {
@@ -84,6 +94,11 @@ const T = {
     open: { lib: 'Ir a la descarga', intake: 'Próximos pasos', svc: 'Próximos pasos', sub: 'Ir a la membresía' }, invoice: 'Factura',
     noLink: 'Le enviaremos sus datos de acceso por correo.', help: '¿Preguntas? tierone@bml-advisory.com · +49 89 20 94 01 00',
     mailSubject: 'Su enlace de acceso a Tier One', mailIntro: 'aquí tiene su enlace de acceso al área de cliente. Es válido durante 30 minutos y funciona una vez.', mailButton: 'Acceder ahora',
+    dr: 'Su sala de datos', drIntro: 'Suba aquí su documentación. Llega directamente a su sala de datos personal con nosotros. Permitido: PDF, imágenes, Word, Excel, ZIP, hasta 50 MB por archivo.',
+    sa: 'Autodeclaración', saOpen: 'Rellenar en línea', saPdf: 'Descargar como PDF rellenable', saDone: 'Enviada el', saView: 'Ver (PDF)', saMissing: 'Aún no enviada. Rellénela primero, unos 10 minutos.',
+    cat: 'Categoría', file: 'Archivos', upload: 'Subir', uploading: 'Subiendo …', uploaded: 'Subido. Gracias, hemos recibido su documentación.', uploadErr: 'Error al subir. Inténtelo de nuevo o envíela por correo.', empty: 'Todavía no hay archivos.',
+    cats: { '00_Selbstauskunft': 'Autodeclaración', '01_Unternehmen': 'Empresa (registro mercantil, estatutos, organigrama)', '02_Finanzen': 'Finanzas (cuentas anuales, balances provisionales, extractos, préstamos)', '03_Bonitaet': 'Solvencia (informes, certificados de Hacienda y Seguridad Social)', '04_Objekt': 'Inmueble (nota simple, plano, dossier, lista de inquilinos, certificado energético, seguro, contrato de compra, tasación)', '05_Sonstiges': 'Otros' },
+    saTitle: 'Autodeclaración', saIntro: 'Sus datos llegan directamente al equipo de Tier One y quedan guardados en PDF en su sala de datos. Los campos obligatorios llevan *.', saSubmit: 'Enviar autodeclaración', saBack: 'Volver al área de cliente', saReq: 'Complete también:', saOk: 'Gracias. Hemos recibido su autodeclaración. Le hemos enviado una copia en PDF por correo.', choose: 'Seleccione', yes: 'Sí', no: 'No',
     mailIgnore: '¿No ha solicitado ningún enlace? Ignore este correo.', mailHello: 'Hola:',
   },
 };
@@ -97,8 +112,11 @@ input:focus,button:focus,a:focus{outline:2px solid #0d0d0c;outline-offset:2px}
 button,.btn{display:inline-block;margin-top:16px;padding:13px 24px;background:#0d0d0c;color:#ECE9E3;border:0;font:inherit;font-size:15px;cursor:pointer;text-decoration:none}
 .note{background:#ECE9E3;padding:14px 18px;margin:0 0 20px;font-size:15px}.muted{color:#5f5b55;font-size:14px}
 ul{list-style:none;padding:0;margin:0}li{border-top:1px solid #ECE9E3;padding:18px 0}li .name{font-weight:500}li .row{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:8px}
-li .btn{margin:0;padding:10px 18px}li a.inv{color:#2a2a28;font-size:14px}.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
-.lang a{color:#5f5b55;font-size:13px;margin-left:8px}footer{text-align:center;color:#5f5b55;font-size:13px;padding:0 16px 40px}`;
+li .btn{margin:0;padding:10px 18px}a.inv{color:#2a2a28;font-size:14px}.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+.lang a{color:#5f5b55;font-size:13px;margin-left:8px}footer{text-align:center;color:#5f5b55;font-size:13px;padding:0 16px 40px}
+h2{font:500 24px/1.25 'Cormorant Garamond',Georgia,serif;margin:36px 0 8px}select,textarea{width:100%;padding:12px 14px;font:inherit;border:1px solid #B6AFA3;background:#fff}
+fieldset{border:0;padding:0;margin:20px 0 0}legend{font-size:14px;color:#5f5b55;margin-bottom:6px}label.inl{display:inline-flex;gap:8px;align-items:center;margin:0 24px 0 0;color:#2a2a28;font-size:15px}label.chk{display:flex;align-items:flex-start;margin-top:16px}label.inl input{width:auto;margin-top:4px}
+button:disabled{opacity:.6;cursor:wait}.row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}`;
 
 function page(lang, inner) {
   return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
@@ -120,16 +138,82 @@ export function loginPage(lang, msg) {
 <button type="submit">${esc(x.send)}</button></form>`);
 }
 
-export function accountPage(lang, email, purchases) {
+const INTAKE_KEYS = new Set(['check', 'digital_check', 'dossier', 'dossier_komplex', 'sofortplan', 'wertindikation', 'vermoegensschutz', 'report_privat']);
+export const needsDatenraum = (purchases) => purchases.some((p) => p.type === 'intake' || INTAKE_KEYS.has(p.key));
+
+const fmtSize = (b) => (b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB');
+
+export function accountPage(lang, email, purchases, dr, msg) {
   const x = t(lang);
   const fmt = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang, { dateStyle: 'medium' });
+  const fmtT = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Berlin' });
+  const note = ['uploaded', 'saOk'].includes(msg) ? `<p class="note" role="status">${esc(x[msg])}</p>` : '';
   const items = purchases.length
     ? `<ul>${purchases.map((p) => `<li><div class="name">${esc(p.name)}</div><div class="muted">${esc(fmt.format(new Date(p.created * 1000)))}</div><div class="row">
 ${p.hasLink ? `<a class="btn" href="/api/konto/go?s=${encodeURIComponent(p.id)}">${esc(x.open[p.type] || x.open.svc)}</a>` : `<span class="muted">${esc(x.noLink)}</span>`}
 ${p.invoiceId ? `<a class="inv" href="/api/konto/invoice?s=${encodeURIComponent(p.id)}">${esc(x.invoice)}</a>` : ''}</div></li>`).join('')}</ul>`
     : `<p>${esc(x.none)}</p>`;
-  return page(lang, `<div class="top"><h1>${esc(x.title)}</h1>${langLinks(lang)}</div>
-<p class="muted">${esc(x.hello(email))} · <a href="/api/konto/logout" style="color:#5f5b55">${esc(x.logout)}</a></p><h2 style="font:500 22px 'Cormorant Garamond',Georgia,serif;margin:28px 0 8px">${esc(x.purchases)}</h2>${items}`);
+
+  let room = '';
+  if (dr) {
+    const saFiles = (dr['00_Selbstauskunft'] || []).filter((f) => /^Selbstauskunft_.*\.pdf$/.test(f.name));
+    const sa = saFiles[0];
+    const saBox = `<h2>${esc(x.sa)}</h2>${sa
+      ? `<p>${esc(x.saDone)} ${esc(fmtT.format(new Date(sa.created)))} · <a class="inv" href="/api/konto/file?p=${encodeURIComponent(sa.path)}">${esc(x.saView)}</a></p><p class="row"><a class="inv" href="/konto/selbstauskunft?lang=${lang}">${esc(x.saOpen)}</a></p>`
+      : `<p>${esc(x.saMissing)}</p><div class="row"><a class="btn" href="/konto/selbstauskunft?lang=${lang}">${esc(x.saOpen)}</a><a class="inv" href="/api/konto/selbstauskunft.pdf?lang=${lang}">${esc(x.saPdf)}</a></div>`}`;
+    const cats = Object.keys(x.cats);
+    const vis = (c) => (dr[c] || []).filter((f) => !f.name.endsWith('.json'));
+    const fileList = cats.map((c) => vis(c).length ? `<li><div class="name">${esc(x.cats[c].split(' (')[0])}</div>${vis(c).map((f) => `<div class="muted"><a class="inv" href="/api/konto/file?p=${encodeURIComponent(f.path)}">${esc(f.name.replace(/^\d{8}-\d{4}_/, ''))}</a> · ${esc(fmtSize(f.size))}</div>`).join('')}</li>` : '').join('');
+    room = `${saBox}<h2>${esc(x.dr)}</h2><p>${esc(x.drIntro)}</p>
+<form id="up"><label for="cat">${esc(x.cat)}</label><select id="cat" name="cat">${cats.map((c) => `<option value="${c}"${c === '02_Finanzen' ? ' selected' : ''}>${esc(x.cats[c])}</option>`).join('')}</select>
+<label for="files">${esc(x.file)}</label><input id="files" type="file" multiple required accept=".pdf,.jpg,.jpeg,.png,.heic,.doc,.docx,.xls,.xlsx,.csv,.txt,.zip">
+<button type="submit">${esc(x.upload)}</button><p id="st" class="muted" role="status" aria-live="polite"></p></form>
+${fileList ? `<ul>${fileList}</ul>` : `<p class="muted">${esc(x.empty)}</p>`}
+<script>
+document.getElementById('up').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const st = document.getElementById('st'), btn = e.target.querySelector('button'), cat = document.getElementById('cat').value;
+  const files = [...document.getElementById('files').files]; if (!files.length) return;
+  btn.disabled = true; st.textContent = ${JSON.stringify(x.uploading)};
+  try {
+    const done = [];
+    for (const f of files) {
+      const r = await fetch('/api/konto/upload-url', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ cat, name: f.name, size: f.size }) });
+      if (!r.ok) throw new Error(await r.text());
+      const { url, path } = await r.json();
+      const u = await fetch(url, { method: 'PUT', headers: { 'content-type': f.type || 'application/octet-stream', 'x-upsert': 'false' }, body: f });
+      if (!u.ok) throw new Error('upload ' + u.status);
+      done.push(path); st.textContent = ${JSON.stringify(x.uploading)} + ' ' + done.length + '/' + files.length;
+    }
+    await fetch('/api/konto/uploaded', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ paths: done }) });
+    location.href = '/konto?m=uploaded&lang=${lang}';
+  } catch (err) { console.error(err); st.textContent = ${JSON.stringify(x.uploadErr)}; btn.disabled = false; }
+});
+</script>`;
+  }
+
+  return page(lang, `<div class="top"><h1>${esc(x.title)}</h1>${langLinks(lang)}</div>${note}
+<p class="muted">${esc(x.hello(email))} · <a href="/api/konto/logout" style="color:#5f5b55">${esc(x.logout)}</a></p>${room}<h2>${esc(x.purchases)}</h2>${items}`);
+}
+
+export function selbstauskunftPage(lang, sections, values, missing) {
+  const x = t(lang);
+  const L = (o) => o[lang] || o.de;
+  const v = (id) => esc(values?.[id] ?? '');
+  const field = (f) => {
+    const id = `f_${f.id}`, lab = `${esc(L(f.l))}${f.req ? ' *' : ''}`, req = f.req ? ' required' : '';
+    if (f.type === 'textarea') return `<label for="${id}">${lab}</label><textarea id="${id}" name="${f.id}" rows="4" maxlength="4000"${req}>${v(f.id)}</textarea>`;
+    if (f.type === 'select') return `<label for="${id}">${lab}</label><select id="${id}" name="${f.id}"${req}><option value="">${esc(x.choose)}</option>${f.o.map((o) => `<option value="${esc(o.de)}"${values?.[f.id] === o.de ? ' selected' : ''}>${esc(L(o))}</option>`).join('')}</select>`;
+    if (f.type === 'yesno') return `<fieldset><legend>${lab}</legend><label class="inl"><input type="radio" name="${f.id}" value="nein"${values?.[f.id] === 'nein' ? ' checked' : ''}${req}> ${esc(x.no)}</label><label class="inl"><input type="radio" name="${f.id}" value="ja"${values?.[f.id] === 'ja' ? ' checked' : ''}> ${esc(x.yes)}</label></fieldset>`;
+    if (f.type === 'check') return `<label class="inl chk"><input type="checkbox" name="${f.id}" value="ja"${values?.[f.id] ? ' checked' : ''}${req}> ${lab}</label>`;
+    const type = f.type === 'number' ? 'text" inputmode="decimal' : f.type;
+    return `<label for="${id}">${lab}</label><input id="${id}" name="${f.id}" type="${type}" value="${v(f.id)}" maxlength="300"${req}>`;
+  };
+  const err = missing?.length ? `<p class="note" role="alert">${esc(x.saReq)} ${esc(missing.join(', '))}</p>` : '';
+  return page(lang, `<div class="top"><h1>${esc(x.saTitle)}</h1>${langLinks(lang)}</div><p>${esc(x.saIntro)}</p>${err}
+<form method="post" action="/api/konto/selbstauskunft"><input type="hidden" name="lang" value="${lang}">
+${sections.map((s) => `<h2>${esc(L(s.t))}</h2>${s.fields.map(field).join('\n')}`).join('\n')}
+<button type="submit">${esc(x.saSubmit)}</button></form><p style="margin-top:24px"><a class="inv" href="/konto?lang=${lang}">${esc(x.saBack)}</a></p>`);
 }
 
 export function loginMailHtml(lang, link) {

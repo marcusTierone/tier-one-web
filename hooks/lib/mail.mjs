@@ -1,5 +1,6 @@
 // E-Mail-Vorlagen Tier One International – DE/EN/ES, BML-Design, tabellenbasiert
-import { intakeFlow, serviceNext } from './products.mjs';
+import { intakeFlow, intakeNote, serviceNext, DOC_LIST } from './products.mjs';
+const KONTO = () => (globalThis.Netlify?.env?.get('KONTO_URL') ?? process.env.KONTO_URL ?? 'https://tierone-hooks.netlify.app/konto');
 
 const C = { black: '#0d0d0c', beige: '#B6AFA3', light: '#ECE9E3', text: '#2a2a28', muted: '#5f5b55' };
 
@@ -17,8 +18,7 @@ const T = {
     questions: 'Fragen? Antworten Sie einfach auf diese E-Mail.',
     team: 'Ihr Team von Tier One International',
     lib: { subject: (p) => `Ihr Download: ${p}`, intro: 'Ihr Modul steht ab sofort für Sie bereit.', button: 'Zum Download' },
-    intake: { subject: (p) => `${p}: so geht es jetzt weiter`, intro: 'Ab jetzt arbeiten wir für Sie. So läuft es ab:', button: 'Zu Ihrem persönlichen Bereich',
-      docs: 'Nicht alles zur Hand? Schreiben Sie uns kurz. Wir beschaffen Registerauszüge, Grundbuch und ähnliche Unterlagen gegen Aufpreis für Sie.' },
+    intake: { subject: (p) => `${p}: so geht es jetzt weiter`, intro: 'Ihr Auftrag ist bei uns eingegangen. So geht es weiter:', button: 'Zum Kundenbereich', docsTitle: 'Benötigte Unterlagen', login: 'Melden Sie sich mit dieser E-Mail-Adresse an. Sie erhalten dann einen Anmeldelink.' },
     sub: { subject: (p) => `Willkommen: ${p}`, intro: 'Ihre Mitgliedschaft ist aktiv. Wir melden uns innerhalb eines Werktags mit Ihren Zugangsdaten und den nächsten Schritten.', button: 'Zu Tier One' },
     svc: { subject: (p) => `Ihre Buchung: ${p}`, intro: 'Ihre Buchung ist bei uns eingegangen.', button: 'Zu Ihrem persönlichen Bereich' },
     pending: { subject: (p) => `Zahlung in Bearbeitung: ${p}`, intro: 'Ihre Bestellung ist eingegangen. Ihre Zahlung wird noch bearbeitet, das dauert bei Lastschrift einige Werktage. Sobald sie bestätigt ist, erhalten Sie automatisch Ihren Zugang.' },
@@ -36,8 +36,7 @@ const T = {
     questions: 'Questions? Simply reply to this email.',
     team: 'Your Tier One International team',
     lib: { subject: (p) => `Your download: ${p}`, intro: 'Your module is ready for you now.', button: 'Go to download' },
-    intake: { subject: (p) => `${p}: what happens next`, intro: 'From now on we are working for you. Here is how it works:', button: 'Go to your personal area',
-      docs: 'Missing some documents? Just let us know. We can obtain register extracts, land register excerpts and similar documents for you at an extra charge.' },
+    intake: { subject: (p) => `${p}: what happens next`, intro: 'We have received your order. What happens next:', button: 'Go to customer area', docsTitle: 'Required documents', login: 'Sign in with this e-mail address. You will then receive a sign-in link.' },
     sub: { subject: (p) => `Welcome: ${p}`, intro: 'Your membership is active. We will contact you within one business day with your access details and next steps.', button: 'Go to Tier One' },
     svc: { subject: (p) => `Your booking: ${p}`, intro: 'We have received your booking.', button: 'Go to your personal area' },
     pending: { subject: (p) => `Payment processing: ${p}`, intro: 'We have received your order. Your payment is still being processed, which can take a few business days for direct debit. Once it is confirmed, you will automatically receive your access.' },
@@ -55,8 +54,7 @@ const T = {
     questions: '¿Preguntas? Responda simplemente a este correo.',
     team: 'Su equipo de Tier One International',
     lib: { subject: (p) => `Su descarga: ${p}`, intro: 'Su módulo ya está disponible.', button: 'Ir a la descarga' },
-    intake: { subject: (p) => `${p}: próximos pasos`, intro: 'A partir de ahora trabajamos para usted. Así funciona:', button: 'Ir a su área personal',
-      docs: '¿Le falta algún documento? Escríbanos. Podemos obtener notas registrales y documentos similares por usted con un coste adicional.' },
+    intake: { subject: (p) => `${p}: próximos pasos`, intro: 'Hemos recibido su encargo. Próximos pasos:', button: 'Ir al área de cliente', docsTitle: 'Documentación necesaria', login: 'Acceda con esta dirección de correo. Recibirá un enlace de acceso.' },
     sub: { subject: (p) => `Bienvenido/a: ${p}`, intro: 'Su membresía está activa. Nos pondremos en contacto con usted en un día hábil con sus datos de acceso y los próximos pasos.', button: 'Ir a Tier One' },
     svc: { subject: (p) => `Su reserva: ${p}`, intro: 'Hemos recibido su reserva.', button: 'Ir a su área personal' },
     pending: { subject: (p) => `Pago en proceso: ${p}`, intro: 'Hemos recibido su pedido. Su pago aún se está procesando; con domiciliación puede tardar unos días hábiles. En cuanto se confirme, recibirá su acceso automáticamente.' },
@@ -107,10 +105,21 @@ export function renderCustomerMail(kind, d) {
       const n = (serviceNext[d.key] || serviceNext._default)[d.lang] || serviceNext._default.de;
       parts.push(p(esc(n)));
     }
-    const href = d.link || 'https://tierone.bml-advisory.com/';
-    parts.push(button(href, k.button));
-    if (d.link) parts.push(p(`<span style="font-size:14px;color:${C.muted}">${esc(t.keepLink)}</span>`));
-    if (kind === 'intake') { parts.push(box(esc(k.docs))); parts.push(p(`<span style="font-size:13px;color:${C.muted}">${esc(t.noGuarantee)}</span>`)); }
+    if (kind === 'intake') {
+      parts.push(button(`${KONTO()}?lang=${d.lang}`, k.button));
+      parts.push(p(`<span style="font-size:14px;color:${C.muted}">${esc(k.login)}</span>`));
+      const docs = DOC_LIST[d.lang] || DOC_LIST.de;
+      parts.push(box(`<strong>${esc(k.docsTitle)}</strong><ul style="margin:8px 0 0;padding-left:18px">${docs.map((x) => `<li style="margin:0 0 4px">${esc(x)}</li>`).join('')}</ul>`));
+    } else {
+      const href = d.link || 'https://tierone.bml-advisory.com/';
+      parts.push(button(href, k.button));
+      if (d.link) parts.push(p(`<span style="font-size:14px;color:${C.muted}">${esc(t.keepLink)}</span>`));
+    }
+    if (kind === 'intake') {
+      const note = intakeNote[d.key]?.[d.lang] || intakeNote[d.key]?.de;
+      if (note) parts.push(p(esc(note)));
+      parts.push(p(`<span style="font-size:13px;color:${C.muted}">${esc(t.noGuarantee)}</span>`));
+    }
   }
 
   if (d.invoiceUrl && kind !== 'failed') {

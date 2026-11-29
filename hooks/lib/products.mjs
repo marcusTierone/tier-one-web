@@ -42,21 +42,39 @@ export const serviceNext = {
   },
 };
 
-// Ablauf der Checks (aus dem Skill tier-one-kauf-automation)
+// Ablauf je Produkt – wortgleich mit den Kundenseiten /kunden/d/<slug>.html und der Stripe-Bestätigung
+const DOCS = {
+  de: 'Füllen Sie in Ihrem Kundenbereich die Selbstauskunft aus (ca. 10 Minuten) und laden Sie Ihre Unterlagen in Ihren persönlichen Datenraum hoch. Die Liste der benötigten Unterlagen finden Sie unten und im Kundenbereich.',
+  en: 'Complete the self-disclosure in your customer area (about 10 minutes) and upload your documents to your personal data room. The list of required documents is below and in your customer area.',
+  es: 'Rellene la autodeclaración en su área de cliente (unos 10 minutos) y suba su documentación a su sala de datos personal. La lista de documentos necesarios figura abajo y en su área de cliente.',
+};
+const DOSSIER = {
+  de: [DOCS.de, 'Ihr Dossier erhalten Sie innerhalb von 10 Werktagen nach vollständigen Unterlagen: One-Pager, Memorandum, Besicherungsrechnung, Mittelverwendung und Datenraum.', 'Kapitalgeber sprechen wir nur mit Ihrer Zustimmung an.'],
+  en: [DOCS.en, 'You will receive your dossier within 10 business days of receiving all documents: one-pager, memorandum, collateral calculation, use of funds and data room.', 'We only approach capital providers with your consent.'],
+  es: [DOCS.es, 'Recibirá su dosier en un plazo de 10 días hábiles tras recibir la documentación completa: one-pager, memorándum, cálculo de garantías, uso de fondos y sala de datos.', 'Solo contactamos con inversores con su consentimiento.'],
+};
 export const intakeFlow = {
   check: {
-    de: ['Selbstauskunft ausfüllen', 'Unterlagen hochladen', 'Ergebnis 5 Werktage nach vollständigen Unterlagen', '20-Minuten-Ergebnisgespräch'],
-    en: ['Complete the self-disclosure', 'Upload your documents', 'Result 5 business days after complete documents', '20-minute results call'],
-    es: ['Rellenar la autodeclaración', 'Subir la documentación', 'Resultado 5 días hábiles tras la documentación completa', 'Llamada de resultados de 20 minutos'],
+    de: [DOCS.de, 'Ihr Ergebnis erhalten Sie innerhalb von 5 Werktagen nach vollständigen Unterlagen.', 'Im Check ist ein Ergebnisgespräch von 20 Minuten mit dem BML-Team enthalten. Den Link zur Terminbuchung erhalten Sie per E-Mail.'],
+    en: [DOCS.en, 'You will receive your result within 5 business days of receiving all documents.', 'The Check includes a 20-minute results call with the BML team. You will receive the booking link by e-mail.'],
+    es: [DOCS.es, 'Recibirá el resultado en un plazo de 5 días hábiles tras recibir la documentación completa.', 'El análisis incluye una llamada de resultados de 20 minutos con el equipo de BML. Recibirá el enlace para reservar la cita por correo electrónico.'],
   },
   digital_check: {
-    de: ['Selbstauskunft ausfüllen', 'Unterlagen hochladen', 'Einschätzung 48 Stunden nach vollständigen Angaben'],
-    en: ['Complete the self-disclosure', 'Upload your documents', 'Assessment 48 hours after complete information'],
-    es: ['Rellenar la autodeclaración', 'Subir la documentación', 'Valoración 48 horas tras la información completa'],
+    de: [DOCS.de, 'Ihre Einschätzung erhalten Sie innerhalb von 48 Stunden nach vollständigen Angaben.'],
+    en: [DOCS.en, 'You will receive your assessment within 48 hours of receiving complete information.'],
+    es: [DOCS.es, 'Recibirá su valoración en un plazo de 48 horas tras recibir la información completa.'],
+  },
+  dossier: DOSSIER,
+  dossier_komplex: DOSSIER,
+};
+// Zusatzsatz unter dem Ablauf
+export const intakeNote = {
+  digital_check: {
+    de: 'Wir prüfen das Vorhaben. Eine Finanzierungszusage kann niemand vorab geben.',
+    en: 'We review the project. Nobody can give a financing commitment in advance.',
+    es: 'Revisamos el proyecto. Nadie puede dar un compromiso de financiación por adelantado.',
   },
 };
-intakeFlow.dossier = intakeFlow.check;
-intakeFlow.dossier_komplex = intakeFlow.check;
 
 // Lieferlink aus Rechnungs-Memo lesen
 export function deliveryLink(text) {
@@ -95,3 +113,10 @@ export function productName(key) {
   m = k.match(/^stufe_?(\d+)/); if (m) return `Tier One – Stufe ${m[1]}`;
   return `Tier One – ${key}`;
 }
+
+// Unterlagenliste für die Kaufmail (gleiche Kategorien wie im Datenraum)
+export const DOC_LIST = {
+  de: ['Unternehmen: Handelsregisterauszug, Gesellschaftsvertrag, Organigramm', 'Finanzen: Jahresabschlüsse der letzten zwei Jahre, aktuelle BWA, Kontoauszüge, Darlehensübersicht', 'Bonität: Bescheinigungen von Finanzamt und Sozialversicherung', 'Objekt: Grundbuchauszug, Flurkarte, Exposé, Mieterliste mit Laufzeiten, Energieausweis, Gebäudeversicherung, Kaufvertrag, Gutachten'],
+  en: ['Company: register extract, articles of association, organisation chart', 'Financials: annual accounts for the last two years, current management accounts, bank statements, loan overview', 'Credit: certificates from tax office and social security', 'Property: land register extract, cadastral map, exposé, rent roll with terms, energy certificate, building insurance, purchase contract, valuation'],
+  es: ['Empresa: nota del registro mercantil, estatutos, organigrama', 'Finanzas: cuentas anuales de los dos últimos años, balance provisional actual, extractos bancarios, resumen de préstamos', 'Solvencia: certificados de Hacienda y de la Seguridad Social', 'Inmueble: nota simple, plano catastral, dossier, lista de inquilinos con plazos, certificado energético, seguro, contrato de compra, tasación'],
+};

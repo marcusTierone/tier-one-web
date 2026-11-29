@@ -84,6 +84,7 @@ async function handleSession(session, mode) {
       Betrag: `${((session.amount_total || 0) / 100).toFixed(2)} ${(session.currency || 'eur').toUpperCase()}`,
       Rabattcode: session.discounts?.length ? 'ja' : 'nein', Sprache: lang, 'Kundenmail gesendet': customerSent,
       Rechnung: invoice?.hosted_invoice_url || '–', Lieferlink: link || '–', Session: session.id,
+      ...(type === 'intake' && mode === 'paid' ? { 'Nächster Schritt': 'Kunde füllt Selbstauskunft aus und lädt Unterlagen hoch (Meldung kommt automatisch). Nach 2 Werktagen ohne Eingang nachfassen.' } : {}),
     },
   });
   await once(`${session.id}:internal:${mode}`, () => sendMail({ to: INTERNAL(), subject: internal.subject, html: internal.html, replyTo: email }));

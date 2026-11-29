@@ -13,3 +13,10 @@ Login per E-Mail-Link (30 Min., einmalig; GET zeigt nur einen Knopf, damit Mail-
 Käufe werden live aus Stripe gelesen (Checkout Sessions mit `metadata.key`, Kundensuche unabhängig von Groß-/Kleinschreibung).
 Produkt- und Rechnungslinks `/api/konto/go|invoice?s=<session>` nur mit Anmeldung und nur für eigene Käufe.
 Stripe-Schlüssel braucht Lesen: Checkout Sessions, Rechnungen, Kunden. Optional `T1_AUTH_SECRET` (sonst aus STRIPE_WEBHOOK_SECRET abgeleitet).
+
+## Selbstauskunft und Datenraum (Supabase Frankfurt)
+- `/konto/selbstauskunft`: Online-Formular (DE/EN/ES), Pflichtfelder, PEP-Frage, Ertragsqualität. Ergebnis als PDF + JSON in `00_Selbstauskunft`, PDF per Mail an Kunde und Team.
+- `/api/konto/selbstauskunft.pdf`: leeres, ausfüllbares PDF.
+- Upload direkt vom Browser in den privaten Bucket `datenraum` (signierte Upload-Adresse), Ordner je Kunde `kunden/<email-slug>-<hash>/{00_Selbstauskunft,01_Unternehmen,02_Finanzen,03_Bonitaet,04_Objekt,05_Sonstiges}`. Team bekommt je Upload eine Mail mit 7-Tage-Links.
+- Nur Kunden mit Check/Dossier/ähnlichem Kauf haben einen Datenraum.
+- Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY; optional KONTO_URL.

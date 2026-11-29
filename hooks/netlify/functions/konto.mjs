@@ -5,9 +5,13 @@ import { getStore } from '@netlify/blobs';
 import { sign, verify, sessionFrom, COOKIE, normEmail, validEmail } from '../../lib/auth.mjs';
 import { stripeGet, sendMail } from '../../lib/services.mjs';
 import { deliveryLink } from '../../lib/products.mjs';
-import { pickUiLang, listPurchases, buyerEmail, loginPage, accountPage, loginMailHtml, t, html, redirect } from '../../lib/konto.mjs';
+import { pickUiLang, listPurchases, buyerEmail, loginPage, accountPage, selbstauskunftPage, needsDatenraum, loginMailHtml, t, html, redirect } from '../../lib/konto.mjs';
+import { CATEGORIES, ALLOWED_EXT, MAX_BYTES, customerFolder, safeFileName, stamp, signedUploadUrl, putObject, signedDownloadUrl, listDatenraum, listFiles, exists } from '../../lib/datenraum.mjs';
+import { SECTIONS, TITLE, parseForm, buildPdf } from '../../lib/selbstauskunft.mjs';
+import { renderInternalMail } from '../../lib/mail.mjs';
+import { INTERNAL } from '../../lib/services.mjs';
 
-export const config = { path: ['/konto', '/konto/', '/api/konto/*'] };
+export const config = { path: ['/konto', '/konto/', '/konto/*', '/api/konto/*'] };
 
 const LOGIN_TTL = 30 * 60;
 const SESSION_TTL = 7 * 24 * 3600;
@@ -19,6 +23,23 @@ async function rateLimited(key, max) {
   const n = Number((await store.get(slot)) || 0) + 1;
   await store.set(slot, String(n));
   return n > max;
+}
+
+async function datenraumContext(req, api = false) {
+  const sess = sessionFrom(req);
+  if (!sess) return { error: api ? new Response('Bitte anmelden', { status: 401 }) : redirect('/konto') };
+  const purchases = await listPurchases(sess.e);
+  if (!needsDatenraum(purchases)) return { error: api ? new Response('Kein Datenraum', { status: 403 }) : redirect('/konto') };
+  return { email: sess.e, purchases };
+}
+
+async function lastSelbstauskunft(email) {
+  try {
+    const files = (await listFiles(`${customerFolder(email)}/00_Selbstauskunft`)).filter((f) => /^Selbstauskunft_.*\.json$/.test(f.name)).sort((a, b) => b.name.localeCompare(a.name));
+    if (!files[0]) return null;
+    const r = await fetch(await signedDownloadUrl(`${customerFolder(email)}/00_Selbstauskunft/${files[0].name}`, 60));
+    return r.ok ? (await r.json()).data : null;
+  } catch (e) { console.error('selbstauskunft laden', e.message); return null; }
 }
 
 async function ownedSession(req) {
@@ -42,7 +63,85 @@ export default async (req) => {
       const sess = sessionFrom(req);
       if (!sess) return html(loginPage(lang, url.searchParams.get('m')));
       const purchases = await listPurchases(sess.e);
-      return html(accountPage(lang, sess.e, purchases));
+      let dr = null;
+      if (needsDatenraum(purchases)) { try { dr = await listDatenraum(sess.e); } catch (e) { console.error('datenraum', e.message); } }
+      return html(accountPage(lang, sess.e, purchases, dr, url.searchParams.get('m')));
+    }
+
+    // Selbstauskunft online
+    if (path === '/konto/selbstauskunft') {
+      const ctx = await datenraumContext(req); if (ctx.error) return ctx.error;
+      return html(selbstauskunftPage(lang, SECTIONS, await lastSelbstauskunft(ctx.email), null));
+    }
+
+    if (path === '/api/konto/selbstauskunft' && req.method === 'POST') {
+      const ctx = await datenraumContext(req); if (ctx.error) return ctx.error;
+      const form = await req.formData();
+      const l = ['de', 'en', 'es'].includes(form.get('lang')) ? form.get('lang') : lang;
+      const { data, missing } = parseForm(form, l);
+      if (missing.length) return html(selbstauskunftPage(l, SECTIONS, data, missing), 422);
+      const when = new Date();
+      const product = ctx.purchases.find((p) => p.type === 'intake')?.name || ctx.purchases[0]?.name || '';
+      const pdfBytes = await buildPdf(l, data, { email: ctx.email, product, submitted: new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Berlin' }).format(when) });
+      const folder = `${customerFolder(ctx.email)}/00_Selbstauskunft`;
+      const name = `Selbstauskunft_${stamp(when)}`;
+      await putObject(`${folder}/${name}.json`, Buffer.from(JSON.stringify({ submitted: when.toISOString(), email: ctx.email, lang: l, data }, null, 2)), 'application/json');
+      await putObject(`${folder}/${name}.pdf`, Buffer.from(pdfBytes), 'application/pdf');
+      const attachment = [{ name: `${name}.pdf`, content: Buffer.from(pdfBytes).toString('base64') }];
+      const team = renderInternalMail({ title: `Selbstauskunft eingegangen: ${data.firma}`, fields: {
+        Kunde: data.firma, Ansprechpartner: data.ansprechpartner, 'E-Mail': ctx.email, Telefon: data.telefon, Produkt: product,
+        Kapitalbedarf: data.kapitalbedarf, Assetklasse: data.assetklasse, Zweck: data.zweck, 'Rückstände FA/SV': data.rueckstaende, 'Negative Einträge': data.negativ, PEP: data.pep,
+        Datenraum: `Supabase › Storage › datenraum › ${customerFolder(ctx.email)}`, 'Nächster Schritt': 'Plausibilitätscheck (Skill tier-one-fallpruefung), fehlende Unterlagen nachfordern',
+      } });
+      await sendMail({ to: INTERNAL(), subject: team.subject, html: team.html, attachment, replyTo: ctx.email });
+      const x = t(l);
+      await sendMail({ to: ctx.email, subject: `${x.saTitle} · Tier One International`, html: loginMailHtml(l, `${url.origin}/konto?lang=${l}`).replace(x.mailIntro, x.saOk).replace(x.mailButton, x.saBack).replace(x.mailIgnore, ''), attachment });
+      return redirect(`/konto?m=saOk&lang=${l}`);
+    }
+
+    // Leeres, ausfüllbares PDF
+    if (path === '/api/konto/selbstauskunft.pdf') {
+      const bytes = await buildPdf(lang, null);
+      const fn = `Tier-One_${(TITLE[lang] || TITLE.de).replace(/[^A-Za-z]/g, '')}.pdf`;
+      return new Response(bytes, { headers: { 'content-type': 'application/pdf', 'content-disposition': `attachment; filename="${fn}"`, 'cache-control': 'no-store' } });
+    }
+
+    // Upload: signierte Upload-Adresse, Datei geht direkt vom Browser nach Supabase Frankfurt
+    if (path === '/api/konto/upload-url' && req.method === 'POST') {
+      const ctx = await datenraumContext(req, true); if (ctx.error) return ctx.error;
+      const b = await req.json().catch(() => ({}));
+      if (!CATEGORIES.includes(b.cat)) return new Response('Kategorie unbekannt', { status: 400 });
+      const { name, ext } = safeFileName(b.name);
+      if (!ALLOWED_EXT.includes(ext)) return new Response('Dateityp nicht erlaubt', { status: 400 });
+      if (!(Number(b.size) > 0 && Number(b.size) <= MAX_BYTES)) return new Response('Datei zu groß (max. 50 MB)', { status: 400 });
+      if (await rateLimited('up:' + ctx.email, 200)) return new Response('Zu viele Dateien', { status: 429 });
+      const p = `${customerFolder(ctx.email)}/${b.cat}/${stamp()}_${name}`;
+      return Response.json({ url: await signedUploadUrl(p), path: p });
+    }
+
+    // Upload fertig: Team benachrichtigen
+    if (path === '/api/konto/uploaded' && req.method === 'POST') {
+      const ctx = await datenraumContext(req, true); if (ctx.error) return ctx.error;
+      const b = await req.json().catch(() => ({}));
+      const folder = customerFolder(ctx.email) + '/';
+      const paths = (Array.isArray(b.paths) ? b.paths : []).filter((p) => typeof p === 'string' && p.startsWith(folder) && !p.includes('..')).slice(0, 50);
+      const ok = [];
+      for (const p of paths) if (await exists(p)) ok.push(p);
+      if (ok.length) {
+        const fields = { Kunde: ctx.email, Anzahl: String(ok.length), Datenraum: `Supabase › Storage › datenraum › ${customerFolder(ctx.email)}` };
+        for (const p of ok) fields[p.slice(folder.length)] = await signedDownloadUrl(p, 7 * 24 * 3600);
+        const m = renderInternalMail({ title: `Unterlagen hochgeladen: ${ctx.email} (${ok.length})`, fields });
+        await sendMail({ to: INTERNAL(), subject: m.subject, html: m.html, replyTo: ctx.email });
+      }
+      return Response.json({ ok: ok.length });
+    }
+
+    // Datei aus dem eigenen Datenraum öffnen (kurzlebiger Link)
+    if (path === '/api/konto/file') {
+      const sess = sessionFrom(req); if (!sess) return redirect('/konto');
+      const p = url.searchParams.get('p') || '';
+      if (!p.startsWith(customerFolder(sess.e) + '/') || p.includes('..')) return html('Not found', 404);
+      return redirect(await signedDownloadUrl(p, 60));
     }
 
     // Anmeldelink anfordern
