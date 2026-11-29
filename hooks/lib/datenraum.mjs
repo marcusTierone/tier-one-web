@@ -15,7 +15,9 @@ const base = () => {
 const headers = (extra = {}) => {
   const k = env('SUPABASE_SERVICE_ROLE_KEY');
   if (!k) throw new Error('SUPABASE_SERVICE_ROLE_KEY fehlt');
-  return { authorization: `Bearer ${k}`, apikey: k, ...extra };
+  // Neue Supabase-Schlüssel (sb_secret_…) sind keine JWTs: nur als apikey senden, das Gateway setzt die Rolle.
+  // Alte service_role-Schlüssel (JWT, beginnen mit eyJ) zusätzlich als Bearer.
+  return { apikey: k, ...(k.startsWith('eyJ') ? { authorization: `Bearer ${k}` } : {}), ...extra };
 };
 const enc = (p) => p.split('/').map(encodeURIComponent).join('/');
 

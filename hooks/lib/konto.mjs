@@ -163,7 +163,7 @@ ${p.invoiceId ? `<a class="inv" href="/api/konto/invoice?s=${encodeURIComponent(
       : `<p>${esc(x.saMissing)}</p><div class="row"><a class="btn" href="/konto/selbstauskunft?lang=${lang}">${esc(x.saOpen)}</a><a class="inv" href="/api/konto/selbstauskunft.pdf?lang=${lang}">${esc(x.saPdf)}</a></div>`}`;
     const cats = Object.keys(x.cats);
     const vis = (c) => (dr[c] || []).filter((f) => !f.name.endsWith('.json'));
-    const fileList = cats.map((c) => vis(c).length ? `<li><div class="name">${esc(x.cats[c].split(' (')[0])}</div>${vis(c).map((f) => `<div class="muted"><a class="inv" href="/api/konto/file?p=${encodeURIComponent(f.path)}">${esc(f.name.replace(/^\d{8}-\d{4}_/, ''))}</a> · ${esc(fmtSize(f.size))}</div>`).join('')}</li>` : '').join('');
+    const fileList = cats.map((c) => vis(c).length ? `<li><div class="name">${esc(x.cats[c].split(' (')[0])}</div>${vis(c).map((f) => `<div class="muted"><a class="inv" href="/api/konto/file?p=${encodeURIComponent(f.path)}">${esc(f.name.replace(/^\d{8}-\d{4}(-[0-9a-f]{4})?_/, ''))}</a> · ${esc(fmtSize(f.size))}</div>`).join('')}</li>` : '').join('');
     room = `${saBox}<h2>${esc(x.dr)}</h2><p>${esc(x.drIntro)}</p>
 <form id="up"><label for="cat">${esc(x.cat)}</label><select id="cat" name="cat">${cats.map((c) => `<option value="${c}"${c === '02_Finanzen' ? ' selected' : ''}>${esc(x.cats[c])}</option>`).join('')}</select>
 <label for="files">${esc(x.file)}</label><input id="files" type="file" multiple required accept=".pdf,.jpg,.jpeg,.png,.heic,.doc,.docx,.xls,.xlsx,.csv,.txt,.zip">

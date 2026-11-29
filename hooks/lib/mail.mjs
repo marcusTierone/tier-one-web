@@ -23,6 +23,7 @@ const T = {
     svc: { subject: (p) => `Ihre Buchung: ${p}`, intro: 'Ihre Buchung ist bei uns eingegangen.', button: 'Zu Ihrem persönlichen Bereich' },
     pending: { subject: (p) => `Zahlung in Bearbeitung: ${p}`, intro: 'Ihre Bestellung ist eingegangen. Ihre Zahlung wird noch bearbeitet, das dauert bei Lastschrift einige Werktage. Sobald sie bestätigt ist, erhalten Sie automatisch Ihren Zugang.' },
     failed: { subject: (p) => `Zahlung nicht erfolgreich: ${p}`, intro: 'Ihre Zahlung konnte leider nicht abgeschlossen werden. Ihre Bestellung ist deshalb noch nicht aktiv. Antworten Sie gern auf diese E-Mail, dann senden wir Ihnen einen neuen Zahlungslink.' },
+    withdrawal: (d) => `Bestätigung: Sie haben am ${d} ausdrücklich verlangt, dass wir vor Ablauf der Widerrufsfrist mit der Bereitstellung der digitalen Inhalte beginnen, und bestätigt, dass Ihr Widerrufsrecht damit erlischt.`,
     noGuarantee: 'Hinweis: Ob eine Finanzierung zustande kommt, entscheiden allein Bank oder Kapitalgeber. Eine Erfolgsgarantie besteht nicht.',
   },
   en: {
@@ -41,6 +42,7 @@ const T = {
     svc: { subject: (p) => `Your booking: ${p}`, intro: 'We have received your booking.', button: 'Go to your personal area' },
     pending: { subject: (p) => `Payment processing: ${p}`, intro: 'We have received your order. Your payment is still being processed, which can take a few business days for direct debit. Once it is confirmed, you will automatically receive your access.' },
     failed: { subject: (p) => `Payment not completed: ${p}`, intro: 'Unfortunately your payment could not be completed, so your order is not active yet. Reply to this email and we will send you a new payment link.' },
+    withdrawal: (d) => `Confirmation: on ${d} you expressly requested that we begin providing the digital content before the withdrawal period expires and acknowledged that you thereby lose your right of withdrawal.`,
     noGuarantee: 'Please note: whether financing is granted is decided solely by the bank or capital provider. There is no guarantee of success.',
   },
   es: {
@@ -59,6 +61,7 @@ const T = {
     svc: { subject: (p) => `Su reserva: ${p}`, intro: 'Hemos recibido su reserva.', button: 'Ir a su área personal' },
     pending: { subject: (p) => `Pago en proceso: ${p}`, intro: 'Hemos recibido su pedido. Su pago aún se está procesando; con domiciliación puede tardar unos días hábiles. En cuanto se confirme, recibirá su acceso automáticamente.' },
     failed: { subject: (p) => `Pago no completado: ${p}`, intro: 'Lamentablemente no se pudo completar su pago, por lo que su pedido aún no está activo. Responda a este correo y le enviaremos un nuevo enlace de pago.' },
+    withdrawal: (d) => `Confirmación: el ${d} solicitó expresamente que comenzáramos a facilitar el contenido digital antes de que finalice el plazo de desistimiento y reconoció que pierde así su derecho de desistimiento.`,
     noGuarantee: 'Nota: la concesión de financiación depende exclusivamente del banco o del inversor. No existe garantía de éxito.',
   },
 };
@@ -122,6 +125,9 @@ export function renderCustomerMail(kind, d) {
     }
   }
 
+  if (d.withdrawalAt && kind !== 'failed' && kind !== 'pending') {
+    parts.push(p(`<span style="font-size:13px;color:${C.muted}">${esc(t.withdrawal(d.withdrawalAt))}</span>`));
+  }
   if (d.invoiceUrl && kind !== 'failed') {
     parts.push(p(`<strong>${esc(t.invoice)}:</strong> <a href="${esc(d.invoiceUrl)}" style="color:${C.text}">${esc(t.invoiceOnline)}</a>${d.hasPdf ? '<br>' + esc(t.invoicePdf) : ''}`));
   }

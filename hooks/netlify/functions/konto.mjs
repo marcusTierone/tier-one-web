@@ -115,7 +115,7 @@ export default async (req) => {
       if (!ALLOWED_EXT.includes(ext)) return new Response('Dateityp nicht erlaubt', { status: 400 });
       if (!(Number(b.size) > 0 && Number(b.size) <= MAX_BYTES)) return new Response('Datei zu groß (max. 50 MB)', { status: 400 });
       if (await rateLimited('up:' + ctx.email, 200)) return new Response('Zu viele Dateien', { status: 429 });
-      const p = `${customerFolder(ctx.email)}/${b.cat}/${stamp()}_${name}`;
+      const p = `${customerFolder(ctx.email)}/${b.cat}/${stamp()}-${crypto.randomBytes(2).toString('hex')}_${name}`;
       return Response.json({ url: await signedUploadUrl(p), path: p });
     }
 

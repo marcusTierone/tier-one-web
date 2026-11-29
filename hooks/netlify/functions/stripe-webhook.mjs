@@ -5,7 +5,7 @@
 //   optional: MAIL_FROM (tierone@bml-advisory.com), MAIL_INTERNAL (tierone@bml-advisory.com), MAIL_DRY_RUN=1
 import crypto from 'node:crypto';
 import { getStore } from '@netlify/blobs';
-import { productType, deliveryLink, pickLang, productName } from '../../lib/products.mjs';
+import { productType, deliveryLink, pickLang, productName, teamTodo } from '../../lib/products.mjs';
 import { renderCustomerMail, renderInternalMail } from '../../lib/mail.mjs';
 
 export const config = { path: '/api/stripe-webhook' };
@@ -70,7 +70,10 @@ async function handleSession(session, mode) {
       const b64 = await fetchPdfBase64(invoice.invoice_pdf);
       if (b64) attachment = [{ name: `Rechnung-${invoice.number || invoice.id}.pdf`, content: b64 }];
     }
-    const mail = renderCustomerMail(kind, { lang, name, product, key, link, invoiceUrl: invoice?.hosted_invoice_url, hasPdf: !!attachment });
+    // Verzicht auf Widerruf (digitale Inhalte) muss auf dauerhaftem Datenträger bestätigt werden
+    const verzicht = (session.custom_fields || []).some((f) => f.key === 'widerruf' && (f.dropdown?.value === 'verzicht' || f.checkbox?.checked));
+    const withdrawalAt = verzicht ? new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang, { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Berlin' }).format(new Date(session.created * 1000)) : null;
+    const mail = renderCustomerMail(kind, { lang, name, product, key, link, invoiceUrl: invoice?.hosted_invoice_url, hasPdf: !!attachment, withdrawalAt });
     const sent = await once(`${session.id}:${kind}`, () => sendMail({ to: email, toName: name, subject: mail.subject, html: mail.html, attachment }));
     customerSent = sent ? 'ja' : 'bereits gesendet';
   }
@@ -84,6 +87,7 @@ async function handleSession(session, mode) {
       Betrag: `${((session.amount_total || 0) / 100).toFixed(2)} ${(session.currency || 'eur').toUpperCase()}`,
       Rabattcode: session.discounts?.length ? 'ja' : 'nein', Sprache: lang, 'Kundenmail gesendet': customerSent,
       Rechnung: invoice?.hosted_invoice_url || '–', Lieferlink: link || '–', Session: session.id,
+      ...(teamTodo[key] && mode === 'paid' ? { 'Aufgabe Team': teamTodo[key] } : {}),
       ...(type === 'intake' && mode === 'paid' ? { 'Nächster Schritt': 'Kunde füllt Selbstauskunft aus und lädt Unterlagen hoch (Meldung kommt automatisch). Nach 2 Werktagen ohne Eingang nachfassen.' } : {}),
     },
   });

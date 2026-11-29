@@ -15,31 +15,39 @@ export function productType(key) {
 
 // Nächster Schritt je Dienstleistung (DE/EN/ES)
 export const serviceNext = {
+  // Wortgleich mit den Kundenseiten /kunden/d/<slug>.html
   gespraech_team: {
-    de: 'Unser Team meldet sich innerhalb eines Werktags bei Ihnen und stimmt den Termin ab.',
-    en: 'Our team will contact you within one business day to schedule the call.',
-    es: 'Nuestro equipo se pondrá en contacto con usted en un día hábil para fijar la cita.',
-  },
-  gespraech_ml: {
-    de: 'Marcus Lindner meldet sich persönlich innerhalb von zwei Werktagen, um den Termin abzustimmen.',
-    en: 'Marcus Lindner will contact you personally within two business days to schedule the call.',
-    es: 'Marcus Lindner se pondrá en contacto con usted personalmente en dos días hábiles para fijar la cita.',
+    de: 'Ihr Gespräch ist gebucht: 60 Minuten zu Ihrem Vorhaben, live per Video oder vor Ort, ohne Aufzeichnung. Den Link zur Terminbuchung erhalten Sie per E-Mail. Senden Sie uns vorab die wichtigsten Eckdaten Ihres Vorhabens, damit wir die Zeit gut nutzen.',
+    en: 'Your call is booked: 60 minutes on your project, live by video or in person, not recorded. You will receive the booking link by e-mail. Please send us the key facts of your project in advance so we can make good use of the time.',
+    es: 'Su reunión está reservada: 60 minutos sobre su proyecto, en vídeo o en persona, sin grabación. Recibirá el enlace para reservar la cita por correo electrónico. Envíenos antes los datos clave de su proyecto para aprovechar bien el tiempo.',
   },
   wertindikation: {
-    de: 'Bitte laden Sie in Ihrem persönlichen Bereich die Objektunterlagen hoch. Die Wertindikation erhalten Sie, sobald die Unterlagen vollständig vorliegen.',
-    en: 'Please upload the property documents in your personal area. You will receive the value indication once the documents are complete.',
-    es: 'Suba la documentación del inmueble en su área personal. Recibirá la indicación de valor en cuanto la documentación esté completa.',
+    de: 'Wir beauftragen einen HypZert-zertifizierten Gutachter. Der Gutachter oder unser Team meldet sich innerhalb von zwei Werktagen für Objektunterlagen und Termin. Die Wertindikation erhalten Sie anschließend schriftlich. Sie ist kein Verkehrswertgutachten; ob ein Kapitalgeber sie anerkennt, entscheidet der Kapitalgeber.',
+    en: 'We will commission a HypZert-certified valuer. The valuer or our team will contact you within two business days for property documents and an appointment. You will then receive the value indication in writing. It is not a market value appraisal; whether a capital provider accepts it is up to the capital provider.',
+    es: 'Encargamos a un tasador certificado HypZert. El tasador o nuestro equipo se pondrá en contacto con usted en dos días hábiles para la documentación del inmueble y la cita. Después recibirá la indicación de valor por escrito. No es una tasación de valor de mercado; si un inversor la acepta, lo decide el inversor.',
   },
   report_privat: {
-    de: 'In Ihrem persönlichen Bereich finden Sie die nächsten Schritte für Ihren Report.',
-    en: 'Your personal area shows the next steps for your report.',
-    es: 'En su área personal encontrará los próximos pasos para su informe.',
+    de: 'Den Fragebogen erhalten Sie per E-Mail. Der Report ist keine Beratung, keine Kreditentscheidung und keine Darlehensvermittlung.',
+    en: 'You will receive the questionnaire by e-mail. The report is not advice, not a credit decision and not loan brokerage.',
+    es: 'Recibirá el cuestionario por correo electrónico. El informe no es asesoramiento, ni una decisión de crédito, ni intermediación de préstamos.',
   },
   _default: {
     de: 'Wir melden uns innerhalb eines Werktags mit dem nächsten Schritt.',
     en: 'We will get back to you within one business day with the next step.',
     es: 'Nos pondremos en contacto con usted en un día hábil con el siguiente paso.',
   },
+};
+serviceNext.gespraech_ml = {
+  de: serviceNext.gespraech_team.de, en: serviceNext.gespraech_team.en, es: serviceNext.gespraech_team.es,
+};
+
+// Interne Aufgabe je Dienstleistung (für die Kopie an tierone@)
+export const teamTodo = {
+  gespraech_team: 'Terminbuchungslink an den Kunden senden', gespraech_ml: 'Terminbuchungslink an den Kunden senden (Marcus)',
+  wertindikation: 'Gutachter beauftragen, Kunde innerhalb von 2 Werktagen kontaktieren',
+  report_privat: 'Fragebogen per E-Mail senden (Report-Automatik ist noch nicht gebaut)',
+  circle_member: 'Aufnahme bestätigen oder ablehnen (bei Ablehnung voll erstatten)', circle_founding: 'Aufnahme bestätigen oder ablehnen',
+  mandate: 'Mandatsvereinbarung und ersten Strategietermin senden', access_monthly: 'Zugang einrichten', access_yearly: 'Zugang einrichten',
 };
 
 // Ablauf je Produkt – wortgleich mit den Kundenseiten /kunden/d/<slug>.html und der Stripe-Bestätigung
