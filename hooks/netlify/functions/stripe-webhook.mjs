@@ -74,11 +74,12 @@ async function handleSession(session, mode) {
   const name = session.customer_details?.individual_name || session.customer_details?.name || '';
   const lang = pickLang(session);
 
-  const items = await stripeGet(`checkout/sessions/${session.id}/line_items?limit=5`);
-  const product = items.data?.map((i) => i.description).filter(Boolean).join(', ') || key || 'Tier One';
+  // Zusatzdaten sind optional: wenn Stripe sie nicht liefert, geht die Mail trotzdem raus
+  const items = await stripeGet(`checkout/sessions/${session.id}/line_items?limit=5`).catch((e) => { console.error(e.message); return null; });
+  const product = items?.data?.map((i) => i.description).filter(Boolean).join(', ') || key || 'Tier One';
 
   let invoice = null;
-  if (session.invoice) invoice = await stripeGet(`invoices/${typeof session.invoice === 'string' ? session.invoice : session.invoice.id}`);
+  if (session.invoice) invoice = await stripeGet(`invoices/${typeof session.invoice === 'string' ? session.invoice : session.invoice.id}`).catch((e) => { console.error(e.message); return null; });
   const link = deliveryLink(invoice?.description) || deliveryLink(session.invoice_creation?.invoice_data?.description);
 
   let kind = null;
@@ -146,7 +147,9 @@ export default async (req) => {
     }
   } catch (e) {
     console.error(event.type, event.id, e);
-    return new Response('error', { status: 500 }); // Stripe wiederholt die Zustellung
+    // Fehlergrund ohne Schlüssel zurückgeben, damit er in Stripe unter „Webhook-Zustellungen“ lesbar ist
+    const msg = String(e?.message || e).replace(/(sk|rk)_(live|test)_\w+|xkeysib-[\w-]+|whsec_\w+/g, '***').slice(0, 500);
+    return new Response(`error: ${msg}`, { status: 500 }); // Stripe wiederholt die Zustellung
   }
   return new Response(JSON.stringify({ received: true }), { status: 200, headers: { 'content-type': 'application/json' } });
 };
