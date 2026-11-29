@@ -61,6 +61,8 @@ const T = {
     noLink: 'Wir melden uns per E-Mail mit Ihrem Zugang.', help: 'Fragen? tierone@bml-advisory.com · +49 89 20 94 01 00',
     mailSubject: 'Ihr Anmeldelink für Tier One', mailIntro: 'hier ist Ihr Anmeldelink für den Kundenbereich. Er ist 30 Minuten gültig und funktioniert einmal.', mailButton: 'Jetzt anmelden',
     dr: 'Ihr Datenraum', drIntro: 'Laden Sie hier Ihre Unterlagen hoch. Sie landen direkt in Ihrem persönlichen Datenraum bei uns. Erlaubt: PDF, Bilder, Word, Excel, ZIP, bis 50 MB je Datei.',
+    rpHelp: 'Unterstützung anfragen', rpHelpIntro: 'Passt die Rechnung nicht oder ist sie knapp? Wir finden oft trotzdem einen Weg zur Finanzierung. Fragen Sie unverbindlich an, wir melden uns innerhalb eines Werktags.', rpHelpMsg: 'Ihre Nachricht (optional)', rpHelpPhone: 'Telefon für den Rückruf (optional)', helpOk: 'Vielen Dank. Ihre Anfrage ist bei uns eingegangen. Wir melden uns innerhalb eines Werktags.',
+    rp: 'Ihr Bankfähigkeits-Report', rpIntro: 'Beantworten Sie die Fragen zu Haushalt, Einnahmen, Ausgaben und Vorhaben, etwa 10 Minuten. Ihr Report entsteht sofort als PDF und kommt zusätzlich per E-Mail.', rpOpen: 'Fragebogen ausfüllen', rpNew: 'Neuen Report mit anderen Zahlen erstellen', rpDone: 'Erstellt am', rpView: 'Report öffnen (PDF)', rpSubmit: 'Report erstellen', rpOk: 'Ihr Report ist fertig. Sie finden ihn unten und in Ihrem E-Mail-Postfach.', rpLimit: 'Sie haben heute bereits mehrere Reports erstellt. Bitte versuchen Sie es morgen erneut oder schreiben Sie uns.', rpIntroForm: 'Alle Beträge pro Monat, sofern nicht anders angegeben. Pflichtfelder sind mit * markiert. Ihre Angaben werden automatisiert ausgewertet; das Ergebnis ist eine rechnerische Einordnung, keine Beratung und keine Kreditentscheidung.',
     sa: 'Selbstauskunft', saOpen: 'Online ausfüllen', saPdf: 'Als PDF zum Ausfüllen herunterladen', saDone: 'Abgegeben am', saView: 'Ansehen (PDF)', saMissing: 'Noch nicht abgegeben. Bitte zuerst ausfüllen, ca. 10 Minuten.',
     cat: 'Kategorie', file: 'Dateien', upload: 'Hochladen', uploading: 'Wird hochgeladen …', uploaded: 'Hochgeladen. Vielen Dank, die Unterlagen sind bei uns eingegangen.', uploadErr: 'Hochladen fehlgeschlagen. Bitte erneut versuchen oder per E-Mail senden.', empty: 'Noch keine Dateien.',
     cats: { '00_Selbstauskunft': 'Selbstauskunft', '01_Unternehmen': 'Unternehmen (Handelsregister, Gesellschaftsvertrag, Organigramm)', '02_Finanzen': 'Finanzen (Jahresabschlüsse, BWA, Kontoauszüge, Darlehen)', '03_Bonitaet': 'Bonität (Auskünfte, Steuer- und SV-Bescheinigungen)', '04_Objekt': 'Objekt (Grundbuch, Flurkarte, Exposé, Mieterliste, Energieausweis, Versicherung, Kaufvertrag, Gutachten)', '05_Sonstiges': 'Sonstiges' },
@@ -78,6 +80,8 @@ const T = {
     noLink: 'We will email you your access details.', help: 'Questions? tierone@bml-advisory.com · +49 89 20 94 01 00',
     mailSubject: 'Your Tier One sign-in link', mailIntro: 'here is your sign-in link for the customer area. It is valid for 30 minutes and works once.', mailButton: 'Sign in now',
     dr: 'Your data room', drIntro: 'Upload your documents here. They go straight into your personal data room with us. Allowed: PDF, images, Word, Excel, ZIP, up to 50 MB per file.',
+    rpHelp: 'Request support', rpHelpIntro: 'Do the figures not work out or are they tight? We often still find a way to financing. Ask without obligation; we will get back to you within one business day.', rpHelpMsg: 'Your message (optional)', rpHelpPhone: 'Phone for a call back (optional)', helpOk: 'Thank you. We have received your request and will get back to you within one business day.',
+    rp: 'Your Bankability Report', rpIntro: 'Answer the questions on household, income, expenses and project, about 10 minutes. Your report is created immediately as a PDF and also sent by e-mail.', rpOpen: 'Complete questionnaire', rpNew: 'Create a new report with different figures', rpDone: 'Created on', rpView: 'Open report (PDF)', rpSubmit: 'Create report', rpOk: 'Your report is ready. You will find it below and in your inbox.', rpLimit: 'You have already created several reports today. Please try again tomorrow or write to us.', rpIntroForm: 'All amounts per month unless stated otherwise. Required fields are marked with *. Your information is analysed automatically; the result is an arithmetical assessment, not advice and not a credit decision.',
     sa: 'Self-disclosure', saOpen: 'Complete online', saPdf: 'Download as fillable PDF', saDone: 'Submitted on', saView: 'View (PDF)', saMissing: 'Not submitted yet. Please complete it first, about 10 minutes.',
     cat: 'Category', file: 'Files', upload: 'Upload', uploading: 'Uploading …', uploaded: 'Uploaded. Thank you, we have received your documents.', uploadErr: 'Upload failed. Please try again or send by e-mail.', empty: 'No files yet.',
     cats: { '00_Selbstauskunft': 'Self-disclosure', '01_Unternehmen': 'Company (register extract, articles, organisation chart)', '02_Finanzen': 'Financials (annual accounts, management accounts, bank statements, loans)', '03_Bonitaet': 'Credit (reports, tax and social security certificates)', '04_Objekt': 'Property (land register, plan, exposé, rent roll, energy certificate, insurance, purchase contract, valuation)', '05_Sonstiges': 'Other' },
@@ -95,6 +99,8 @@ const T = {
     noLink: 'Le enviaremos sus datos de acceso por correo.', help: '¿Preguntas? tierone@bml-advisory.com · +49 89 20 94 01 00',
     mailSubject: 'Su enlace de acceso a Tier One', mailIntro: 'aquí tiene su enlace de acceso al área de cliente. Es válido durante 30 minutos y funciona una vez.', mailButton: 'Acceder ahora',
     dr: 'Su sala de datos', drIntro: 'Suba aquí su documentación. Llega directamente a su sala de datos personal con nosotros. Permitido: PDF, imágenes, Word, Excel, ZIP, hasta 50 MB por archivo.',
+    rpHelp: 'Solicitar ayuda', rpHelpIntro: '¿Las cifras no cuadran o van justas? A menudo encontramos igualmente un camino hacia la financiación. Consúltenos sin compromiso; le responderemos en un día hábil.', rpHelpMsg: 'Su mensaje (opcional)', rpHelpPhone: 'Teléfono para devolverle la llamada (opcional)', helpOk: 'Gracias. Hemos recibido su solicitud y le responderemos en un día hábil.',
+    rp: 'Su informe de bancabilidad', rpIntro: 'Responda a las preguntas sobre hogar, ingresos, gastos y proyecto, unos 10 minutos. Su informe se genera al instante en PDF y le llega también por correo.', rpOpen: 'Rellenar el cuestionario', rpNew: 'Crear un nuevo informe con otras cifras', rpDone: 'Creado el', rpView: 'Abrir informe (PDF)', rpSubmit: 'Crear informe', rpOk: 'Su informe está listo. Lo encontrará abajo y en su correo.', rpLimit: 'Hoy ya ha creado varios informes. Inténtelo de nuevo mañana o escríbanos.', rpIntroForm: 'Todos los importes son mensuales salvo indicación. Los campos obligatorios llevan *. Sus datos se analizan de forma automatizada; el resultado es una valoración aritmética, no asesoramiento ni decisión de crédito.',
     sa: 'Autodeclaración', saOpen: 'Rellenar en línea', saPdf: 'Descargar como PDF rellenable', saDone: 'Enviada el', saView: 'Ver (PDF)', saMissing: 'Aún no enviada. Rellénela primero, unos 10 minutos.',
     cat: 'Categoría', file: 'Archivos', upload: 'Subir', uploading: 'Subiendo …', uploaded: 'Subido. Gracias, hemos recibido su documentación.', uploadErr: 'Error al subir. Inténtelo de nuevo o envíela por correo.', empty: 'Todavía no hay archivos.',
     cats: { '00_Selbstauskunft': 'Autodeclaración', '01_Unternehmen': 'Empresa (registro mercantil, estatutos, organigrama)', '02_Finanzen': 'Finanzas (cuentas anuales, balances provisionales, extractos, préstamos)', '03_Bonitaet': 'Solvencia (informes, certificados de Hacienda y Seguridad Social)', '04_Objekt': 'Inmueble (nota simple, plano, dossier, lista de inquilinos, certificado energético, seguro, contrato de compra, tasación)', '05_Sonstiges': 'Otros' },
@@ -139,15 +145,16 @@ export function loginPage(lang, msg) {
 }
 
 const INTAKE_KEYS = new Set(['check', 'digital_check', 'dossier', 'dossier_komplex', 'sofortplan', 'wertindikation', 'vermoegensschutz', 'report_privat']);
-export const needsDatenraum = (purchases) => purchases.some((p) => p.type === 'intake' || INTAKE_KEYS.has(p.key));
+export const needsDatenraum = (purchases) => purchases.some((p) => p.type === 'intake' || (INTAKE_KEYS.has(p.key) && p.key !== 'report_privat'));
+export const hasReport = (purchases) => purchases.some((p) => p.key === 'report_privat');
 
 const fmtSize = (b) => (b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB');
 
-export function accountPage(lang, email, purchases, dr, msg) {
+export function accountPage(lang, email, purchases, dr, msg, reports = null) {
   const x = t(lang);
   const fmt = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang, { dateStyle: 'medium' });
   const fmtT = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Berlin' });
-  const note = ['uploaded', 'saOk'].includes(msg) ? `<p class="note" role="status">${esc(x[msg])}</p>` : '';
+  const note = ['uploaded', 'saOk', 'rpOk', 'rpLimit', 'helpOk'].includes(msg) ? `<p class="note" role="status">${esc(x[msg])}</p>` : '';
   const items = purchases.length
     ? `<ul>${purchases.map((p) => `<li><div class="name">${esc(productName(p.key, lang) || p.name)}</div><div class="muted">${esc(fmt.format(new Date(p.created * 1000)))}</div><div class="row">
 ${p.hasLink ? `<a class="btn" href="/api/konto/go?s=${encodeURIComponent(p.id)}">${esc(x.open[p.type] || x.open.svc)}</a>` : `<span class="muted">${esc(x.noLink)}</span>`}
@@ -192,8 +199,19 @@ document.getElementById('up').addEventListener('submit', async (e) => {
 </script>`;
   }
 
+  let rp = '';
+  if (reports) {
+    const last = reports[0];
+    rp = `<h2>${esc(x.rp)}</h2>${last
+      ? `<p>${esc(x.rpDone)} ${esc(fmtT.format(new Date(last.created)))} · <a class="btn" href="/api/konto/file?p=${encodeURIComponent(last.path)}">${esc(x.rpView)}</a></p>${reports.slice(1, 5).map((f) => `<div class="muted"><a class="inv" href="/api/konto/file?p=${encodeURIComponent(f.path)}">${esc(fmtT.format(new Date(f.created)))}</a></div>`).join('')}<p class="row"><a class="inv" href="/konto/report?lang=${lang}">${esc(x.rpNew)}</a></p>
+<h2>${esc(x.rpHelp)}</h2><p>${esc(x.rpHelpIntro)}</p><form method="post" action="/api/konto/hilfe"><input type="hidden" name="lang" value="${lang}">
+<label for="hp">${esc(x.rpHelpPhone)}</label><input id="hp" name="telefon" type="tel" maxlength="40">
+<label for="hm">${esc(x.rpHelpMsg)}</label><textarea id="hm" name="nachricht" rows="3" maxlength="2000"></textarea>
+<button type="submit">${esc(x.rpHelp)}</button></form>`
+      : `<p>${esc(x.rpIntro)}</p><a class="btn" href="/konto/report?lang=${lang}">${esc(x.rpOpen)}</a>`}`;
+  }
   return page(lang, `<div class="top"><h1>${esc(x.title)}</h1>${langLinks(lang)}</div>${note}
-<p class="muted">${esc(x.hello(email))} · <a href="/api/konto/logout" style="color:#5f5b55">${esc(x.logout)}</a></p>${room}<h2>${esc(x.purchases)}</h2>${items}`);
+<p class="muted">${esc(x.hello(email))} · <a href="/api/konto/logout" style="color:#5f5b55">${esc(x.logout)}</a></p>${rp}${room}<h2>${esc(x.purchases)}</h2>${items}`);
 }
 
 export function selbstauskunftPage(lang, sections, values, missing) {
@@ -214,6 +232,25 @@ export function selbstauskunftPage(lang, sections, values, missing) {
 <form method="post" action="/api/konto/selbstauskunft"><input type="hidden" name="lang" value="${lang}">
 ${sections.map((s) => `<h2>${esc(L(s.t))}</h2>${s.fields.map(field).join('\n')}`).join('\n')}
 <button type="submit">${esc(x.saSubmit)}</button></form><p style="margin-top:24px"><a class="inv" href="/konto?lang=${lang}">${esc(x.saBack)}</a></p>`);
+}
+
+export function reportPage(lang, sections, values, missing) {
+  const x = t(lang);
+  const L = (o) => o[lang] || o.de;
+  const v = (f) => esc(values?.[f.id] ?? f.def ?? '');
+  const field = (f) => {
+    const id = `f_${f.id}`, lab = `${esc(L(f.l))}${f.req ? ' *' : ''}`, req = f.req ? ' required' : '';
+    if (f.type === 'select') return `<label for="${id}">${lab}</label><select id="${id}" name="${f.id}"${req}><option value="">${esc(x.choose)}</option>${f.opts.map(([k, o]) => `<option value="${esc(k)}"${values?.[f.id] === k ? ' selected' : ''}>${esc(L(o))}</option>`).join('')}</select>`;
+    if (f.type === 'yesno') return `<fieldset><legend>${lab}</legend><label class="inl"><input type="radio" name="${f.id}" value="nein"${values?.[f.id] === 'nein' ? ' checked' : ''}${req}> ${esc(x.no)}</label><label class="inl"><input type="radio" name="${f.id}" value="ja"${values?.[f.id] === 'ja' ? ' checked' : ''}> ${esc(x.yes)}</label></fieldset>`;
+    if (f.type === 'check') return `<label class="inl chk"><input type="checkbox" name="${f.id}" value="ja"${values?.[f.id] ? ' checked' : ''}${req}> ${lab}</label>`;
+    if (f.type === 'number') return `<label for="${id}">${lab}</label><input id="${id}" name="${f.id}" type="text" inputmode="decimal" value="${v(f)}" maxlength="20"${req}>`;
+    return `<label for="${id}">${lab}</label><input id="${id}" name="${f.id}" type="text" value="${v(f)}" maxlength="120"${req}>`;
+  };
+  const err = missing?.length ? `<p class="note" role="alert">${esc(x.saReq)} ${esc(missing.join(', '))}</p>` : '';
+  return page(lang, `<div class="top"><h1>${esc(x.rp)}</h1>${langLinks(lang)}</div><p>${esc(x.rpIntroForm)}</p>${err}
+<form method="post" action="/api/konto/report" onsubmit="this.querySelector('button').disabled=true"><input type="hidden" name="lang" value="${lang}">
+${sections.map((s) => `<h2>${esc(L(s.t))}</h2>${s.fields.map(field).join('\n')}`).join('\n')}
+<button type="submit">${esc(x.rpSubmit)}</button></form><p style="margin-top:24px"><a class="inv" href="/konto?lang=${lang}">${esc(x.saBack)}</a></p>`);
 }
 
 export function loginMailHtml(lang, link) {

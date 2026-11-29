@@ -5,7 +5,8 @@ import { getStore } from '@netlify/blobs';
 import { sign, verify, sessionFrom, COOKIE, normEmail, validEmail } from '../../lib/auth.mjs';
 import { stripeGet, sendMail } from '../../lib/services.mjs';
 import { deliveryLink, pickLang, productType } from '../../lib/products.mjs';
-import { pickUiLang, listPurchases, buyerEmail, loginPage, accountPage, selbstauskunftPage, needsDatenraum, loginMailHtml, t, html, redirect } from '../../lib/konto.mjs';
+import { pickUiLang, listPurchases, buyerEmail, loginPage, accountPage, selbstauskunftPage, reportPage, needsDatenraum, hasReport, loginMailHtml, t, html, redirect } from '../../lib/konto.mjs';
+import { SECTIONS as RP_SECTIONS, TITLE as RP_TITLE, parseForm as rpParse, compute as rpCompute, buildReportPdf, reportTexts, eur, pct } from '../../lib/report.mjs';
 import { CATEGORIES, ALLOWED_EXT, MAX_BYTES, customerFolder, safeFileName, stamp, signedUploadUrl, putObject, signedDownloadUrl, listDatenraum, listFiles, exists } from '../../lib/datenraum.mjs';
 import { SECTIONS, TITLE, parseForm, buildPdf } from '../../lib/selbstauskunft.mjs';
 import { renderInternalMail } from '../../lib/mail.mjs';
@@ -65,7 +66,12 @@ export default async (req) => {
       const purchases = await listPurchases(sess.e);
       let dr = null;
       if (needsDatenraum(purchases)) { try { dr = await listDatenraum(sess.e); } catch (e) { console.error('datenraum', e.message); } }
-      return html(accountPage(lang, sess.e, purchases, dr, url.searchParams.get('m')));
+      let reports = null;
+      if (hasReport(purchases)) {
+        try { const rf = `${customerFolder(sess.e)}/06_Report`; reports = (await listFiles(rf)).filter((f) => /^Report_.*\.pdf$/.test(f.name)).sort((a, b) => b.name.localeCompare(a.name)).map((f) => ({ name: f.name, path: `${rf}/${f.name}`, created: f.created_at })); }
+        catch (e) { console.error('reports', e.message); reports = []; }
+      }
+      return html(accountPage(lang, sess.e, purchases, dr, url.searchParams.get('m'), reports));
     }
 
     // Selbstauskunft online
@@ -97,6 +103,81 @@ export default async (req) => {
       const x = t(l);
       await sendMail({ to: ctx.email, subject: `${x.saTitle} · Tier One International`, html: loginMailHtml(l, `${url.origin}/konto?lang=${l}`).replace(x.mailIntro, x.saOk).replace(x.mailButton, x.saBack).replace(x.mailIgnore, ''), attachment });
       return redirect(`/konto?m=saOk&lang=${l}`);
+    }
+
+    // Report Privat: Unterstützung anfragen (nur interne Mail ans Team, keine automatische Kundenmail)
+    if (path === '/api/konto/hilfe' && req.method === 'POST') {
+      const sess = sessionFrom(req);
+      if (!sess) return redirect(`/konto?lang=${lang}`);
+      const purchases = await listPurchases(sess.e);
+      if (!hasReport(purchases)) return redirect(`/konto?lang=${lang}`);
+      const form = await req.formData();
+      const l = ['de', 'en', 'es'].includes(form.get('lang')) ? form.get('lang') : lang;
+      if (await rateLimited('hilfe:' + sess.e, 3)) return redirect(`/konto?m=rpLimit&lang=${l}`);
+      const folder = `${customerFolder(sess.e)}/06_Report`;
+      let last = null, pdfPath = null;
+      try {
+        const files = (await listFiles(folder)).sort((a, b) => b.name.localeCompare(a.name));
+        const j = files.find((x) => /^Report_.*\.json$/.test(x.name));
+        const p = files.find((x) => /^Report_.*\.pdf$/.test(x.name));
+        if (j) { const r = await fetch(await signedDownloadUrl(`${folder}/${j.name}`, 60)); if (r.ok) last = await r.json(); }
+        if (p) pdfPath = `${folder}/${p.name}`;
+      } catch (e) { console.error('hilfe laden', e.message); }
+      const d = last?.data || {};
+      const r = last ? rpCompute(d) : null;
+      const team = renderInternalMail({ title: `Lead Report Privat: Unterstützung angefragt – ${d.name || sess.e}`, fields: {
+        Kunde: d.name || '–', 'E-Mail': sess.e, Telefon: String(form.get('telefon') || '').slice(0, 40) || '–', Nachricht: String(form.get('nachricht') || '').slice(0, 2000) || '–', Sprache: l.toUpperCase(),
+        ...(r ? { Ergebnis: `${r.score}/100 · ${reportTexts('de').verdict[r.verdict]}`, Nutzung: d.nutzung === 'vermietung' ? 'Vermietung' : 'Eigennutzung', Kaufpreis: eur(r.price, 'de'), Eigenkapital: eur(r.equity, 'de'), Darlehen: eur(r.loan, 'de'), 'Nettoeinkommen Haushalt': eur(r.netto, 'de'), 'Verbleibt nach Rate': eur(r.buffer, 'de'), 'Beleihungsauslauf (BW)': pct(r.ltvLending, 'de'), Schufa: d.schufa === 'ja' ? 'negative Einträge' : 'unauffällig' } : { Ergebnis: 'noch kein Report erstellt' }),
+        ...(pdfPath ? { 'Report (7 Tage gültig)': await signedDownloadUrl(pdfPath, 7 * 24 * 3600) } : {}),
+        'Nächster Schritt': 'Kunde innerhalb eines Werktags kontaktieren; Finanzierungsauftrag Privat anbieten (gesondert vereinbart, unabhängig vom Report). Kundenmail nur nach Freigabe.',
+      } });
+      await sendMail({ to: INTERNAL(), subject: team.subject, html: team.html, replyTo: sess.e });
+      return redirect(`/konto?m=helpOk&lang=${l}`);
+    }
+
+    // Bankfähigkeits-Report Privat: Fragebogen und automatische Erstellung
+    if (path === '/konto/report' || (path === '/api/konto/report' && req.method === 'POST')) {
+      const sess = sessionFrom(req);
+      if (!sess) return redirect(`/konto?lang=${lang}`);
+      const purchases = await listPurchases(sess.e);
+      if (!hasReport(purchases)) return redirect(`/konto?lang=${lang}`);
+      const folder = `${customerFolder(sess.e)}/06_Report`;
+      if (req.method !== 'POST') {
+        let last = null;
+        try {
+          const j = (await listFiles(folder)).filter((f) => /^Report_.*\.json$/.test(f.name)).sort((a, b) => b.name.localeCompare(a.name))[0];
+          if (j) { const r = await fetch(await signedDownloadUrl(`${folder}/${j.name}`, 60)); if (r.ok) last = (await r.json()).data; }
+        } catch (e) { console.error('report laden', e.message); }
+        return html(reportPage(lang, RP_SECTIONS, last, null));
+      }
+      const form = await req.formData();
+      const l = ['de', 'en', 'es'].includes(form.get('lang')) ? form.get('lang') : lang;
+      const { data, missing } = rpParse(form, l);
+      if (missing.length) return html(reportPage(l, RP_SECTIONS, data, missing), 422);
+      if (await rateLimited('rp:' + sess.e, 10)) return redirect(`/konto?m=rpLimit&lang=${l}`);
+      const r = rpCompute(data);
+      const when = new Date();
+      const date = new Intl.DateTimeFormat(l === 'en' ? 'en-GB' : l, { dateStyle: 'long', timeZone: 'Europe/Berlin' }).format(when);
+      const bytes = Buffer.from(await buildReportPdf(l, data, r, { date }));
+      const name = `Report_${stamp(when)}`;
+      await putObject(`${folder}/${name}.json`, Buffer.from(JSON.stringify({ created: when.toISOString(), email: sess.e, lang: l, data, result: { score: r.score, verdict: r.verdict, lights: r.lights } }, null, 2)), 'application/json');
+      await putObject(`${folder}/${name}.pdf`, bytes, 'application/pdf');
+      const x = t(l), rx = reportTexts(l);
+      const fileName = `Tier-One_${(RP_TITLE[l] || RP_TITLE.de).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z]+/g, '-').replace(/-$/, '')}.pdf`;
+      const attachment = [{ name: fileName, content: bytes.toString('base64') }];
+      const intro = rx.mail(r.score, rx.verdict[r.verdict]);
+      try {
+        await sendMail({ to: sess.e, subject: `${RP_TITLE[l] || RP_TITLE.de} · Tier One International`, html: loginMailHtml(l, `${url.origin}/konto?lang=${l}`).replace(x.mailIntro, intro).replace(x.mailButton, x.saBack).replace(x.mailIgnore, ''), attachment });
+      } catch (e) { console.error('report mail kunde', e.message); }
+      try {
+        const team = renderInternalMail({ title: `Report Privat erstellt: ${data.name} (${r.score} Punkte)`, fields: {
+          Kunde: data.name, 'E-Mail': sess.e, Ergebnis: `${r.score}/100 · ${reportTexts('de').verdict[r.verdict]}`, Nutzung: data.nutzung === 'vermietung' ? 'Vermietung' : 'Eigennutzung',
+          Kaufpreis: eur(r.price, 'de'), Darlehen: eur(r.loan, 'de'), Rate: eur(r.rate, 'de'), 'Verbleibt nach Rate': eur(r.buffer, 'de'), Belastungsquote: pct(r.burden, 'de', 1), 'Beleihungsauslauf (BW)': pct(r.ltvLending, 'de'),
+          Datenraum: `Supabase › Storage › datenraum › ${folder}`, Hinweis: r.verdict < 2 ? 'Automatisch erstellt und an den Kunden versendet. Rechnung geht nicht oder knapp auf: möglicher Lead für den Finanzierungsauftrag Privat. Kontaktaufnahme nur nach Freigabe.' : 'Automatisch erstellt und an den Kunden versendet. Gute Ausgangslage; auf Wunsch Angebote einholen.',
+        } });
+        await sendMail({ to: INTERNAL(), subject: team.subject, html: team.html, attachment, replyTo: sess.e });
+      } catch (e) { console.error('report mail team', e.message); }
+      return redirect(`/konto?m=rpOk&lang=${l}`);
     }
 
     // Leeres, ausfüllbares PDF

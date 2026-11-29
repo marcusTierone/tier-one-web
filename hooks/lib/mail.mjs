@@ -114,8 +114,9 @@ export function renderCustomerMail(kind, d) {
       const docs = DOC_LIST[d.lang] || DOC_LIST.de;
       parts.push(box(`<strong>${esc(k.docsTitle)}</strong><ul style="margin:8px 0 0;padding-left:18px">${docs.map((x) => `<li style="margin:0 0 4px">${esc(x)}</li>`).join('')}</ul>`));
     } else {
-      const href = d.link || 'https://tierone.bml-advisory.com/';
-      parts.push(button(href, k.button));
+      const isReport = d.key === 'report_privat';
+      const href = isReport ? `${KONTO()}/report?lang=${d.lang}` : d.link || 'https://tierone.bml-advisory.com/';
+      parts.push(button(href, isReport ? ({ de: 'Fragebogen ausfüllen', en: 'Complete questionnaire', es: 'Rellenar el cuestionario' }[d.lang] || 'Fragebogen ausfüllen') : k.button));
       if (d.link) parts.push(p(`<span style="font-size:14px;color:${C.muted}">${esc(t.keepLink)}</span>`));
     }
     if (kind === 'intake') {

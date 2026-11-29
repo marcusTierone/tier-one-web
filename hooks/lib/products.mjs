@@ -28,9 +28,9 @@ export const serviceNext = {
     es: 'Encargamos a un tasador certificado HypZert. El tasador o nuestro equipo se pondrá en contacto con usted en dos días hábiles para la documentación del inmueble y la cita. Después recibirá la indicación de valor por escrito. No es una tasación de valor de mercado; si un inversor la acepta, lo decide el inversor.',
   },
   report_privat: {
-    de: 'Den Fragebogen erhalten Sie per E-Mail. Der Report ist keine Beratung, keine Kreditentscheidung und keine Darlehensvermittlung.',
-    en: 'You will receive the questionnaire by e-mail. The report is not advice, not a credit decision and not loan brokerage.',
-    es: 'Recibirá el cuestionario por correo electrónico. El informe no es asesoramiento, ni una decisión de crédito, ni intermediación de préstamos.',
+    de: 'Den Fragebogen füllen Sie in Ihrem Kundenkonto aus, über den Button unten. Sie melden sich mit der E-Mail-Adresse Ihres Kaufs an; das Ausfüllen dauert etwa 10 Minuten. Direkt nach dem Absenden erstellt das System Ihren Report als PDF und sendet ihn Ihnen zusätzlich per E-Mail. Der Report ist keine Beratung, keine Kreditentscheidung und keine Darlehensvermittlung.',
+    en: 'Complete the questionnaire in your customer account using the button below. Sign in with the e-mail address you used to buy; it takes about 10 minutes. Right after you submit, the system creates your report as a PDF and also sends it to you by e-mail. The report is not advice, not a credit decision and not loan brokerage.',
+    es: 'Rellene el cuestionario en su cuenta de cliente con el botón de abajo. Acceda con el correo de su compra; se tarda unos 10 minutos. Nada más enviarlo, el sistema genera su informe en PDF y se lo envía también por correo. El informe no es asesoramiento, ni una decisión de crédito, ni intermediación de préstamos.',
   },
   _default: {
     de: 'Wir melden uns innerhalb eines Werktags mit dem nächsten Schritt.',
@@ -46,7 +46,7 @@ serviceNext.gespraech_ml = {
 export const teamTodo = {
   gespraech_team: 'Terminbuchungslink an den Kunden senden', gespraech_ml: 'Terminbuchungslink an den Kunden senden (Marcus)',
   wertindikation: 'Gutachter beauftragen, Kunde innerhalb von 2 Werktagen kontaktieren',
-  report_privat: 'Fragebogen per E-Mail senden (Report-Automatik ist noch nicht gebaut)',
+  report_privat: 'Keine Aufgabe: Kunde erstellt den Report selbst im Kundenkonto, Report kommt automatisch als Kopie',
   circle_member: 'Aufnahme bestätigen oder ablehnen (bei Ablehnung voll erstatten)', circle_founding: 'Aufnahme bestätigen oder ablehnen',
   mandate: 'Mandatsvereinbarung und ersten Strategietermin senden', access_monthly: 'Zugang einrichten', access_yearly: 'Zugang einrichten',
 };
